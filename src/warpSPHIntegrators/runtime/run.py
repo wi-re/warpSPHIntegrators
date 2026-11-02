@@ -23,6 +23,21 @@ from warpSPHIntegrators.state.fields import _maybe_reference_state, integrated_f
 from warpSPHIntegrators.state.history import StepHistory
 from warpSPHIntegrators.schemes.registry import get_scheme
 from warpSPHIntegrators.state.specs import IntegrationResult
+from warpSPHIntegrators.state.evaluation import resource_scope
+
+
+@dataclass(frozen=True)
+class Continuation:
+    """Owned next-step memory, separate from retained output/dense stage data.
+
+    A continuation adapter must transform state, history and prior_step together.
+    It may change coordinate order while preserving the physical state, accepted
+    time, integrated field shapes/dtypes/devices. Physical jumps/topology events
+    require their own event policy and are not implemented by this hook.
+    """
+    state: Any
+    history: StepHistory
+    prior_step: Any = None
 
 
 @dataclass(frozen=True)
@@ -107,7 +122,7 @@ def _error_norm(result, previous, rtol, atol):
 def solve(scheme, state, t_end, f, *, dt=None, adaptive=None, rtol=None, atol=None,
           dt_min=None, dt_max=None, max_steps=100000, max_attempts=200000,
           max_rejections=1000, history=None, reuse=None, allow_stagnation=None,
-          sample_times=(), save_steps=False, callback=None, transaction=None,
+          sample_times=(), save_steps=False, callback=None, transaction=None, continuation=None,
           snapshot=snapshot_state, restart=None, events=(), raise_on_failure=True,
           rhs_args=(), **step_options):
     """Integrate to t_end, committing only accepted state/history/side effects.
@@ -117,7 +132,14 @@ def solve(scheme, state, t_end, f, *, dt=None, adaptive=None, rtol=None, atol=No
     Without those hooks, RHS/lifecycle effects must stay inside the owned state.
     Sampling never changes the numerical grid: off-grid samples require DP5 dense
     output. Events/checkpoints extend this contract through the helpers below.
+    ``continuation(Continuation) -> Continuation`` transforms isolated next-step
+    memory after accepted-step outputs/callbacks. Retained output stays in the
+    evaluated coordinates. The adapter must be a pure owned-memory operation;
+    external effects still require transactions. A failed adapter raises after
+    the numerical step was accepted; it never triggers a speculative replay.
     """
+    if continuation is not None and not callable(continuation):
+        raise TypeError('continuation must be callable')
     scheme = get_scheme(scheme)
     if restart is not None:
         if restart.scheme != scheme.identifier.name:
@@ -249,7 +271,8 @@ def solve(scheme, state, t_end, f, *, dt=None, adaptive=None, rtol=None, atol=No
         active = transaction is not None
         attempts += 1
         try:
-            result = scheme(trial, signed_h, f, *rhs_args, **options)
+            with resource_scope('attempt', state=trial, key=attempts):
+                result = scheme(trial, signed_h, f, *rhs_args, **options)
             estimate_order = scheme.metadata.estimate_order if result.estimate_order is None else result.estimate_order
             if adaptive and (type(estimate_order) is not int or estimate_order<1):
                 raise ValueError('Estimate order must be a positive integer')
@@ -318,7 +341,28 @@ def solve(scheme, state, t_end, f, *, dt=None, adaptive=None, rtol=None, atol=No
         if save_steps:
             sample(float(current.t),current)
         step_size=next_size
-        if callback is not None and callback(snapshot(StepRecord(signed_h,result,status,error))) is False:
+        callback_stop = callback is not None and callback(snapshot(StepRecord(signed_h,result,status,error))) is False
+        if continuation is not None:
+            owned = snapshot(Continuation(current, history, prior))
+            with resource_scope('continuation', state=owned.state, key=accepted):
+                next_memory = continuation(owned)
+            if not isinstance(next_memory, Continuation):
+                raise TypeError('continuation must return Continuation')
+            if not isinstance(next_memory.history, StepHistory) or next_memory.history.maxlen < scheme.metadata.history_length:
+                raise ValueError('continuation must preserve sufficient StepHistory capacity')
+            if float(next_memory.state.t) != float(current.t):
+                raise ValueError('continuation must preserve the accepted time')
+            if integrated_field_names(next_memory.state) != integrated_field_names(current):
+                raise ValueError('continuation must preserve integrated field names')
+            old_ref, new_ref = _maybe_reference_state(current), _maybe_reference_state(next_memory.state)
+            for name in integrated_field_names(current):
+                old, new = getattr(old_ref,name), getattr(new_ref,name)
+                if (old.shape,old.dtype,old.device) != (new.shape,new.dtype,new.device):
+                    raise ValueError('continuation must preserve integrated field shapes, dtypes and devices')
+            if not _finite_integrated(next_memory.state):
+                raise ValueError('continuation must return finite integrated fields')
+            current, history, prior = next_memory.state, next_memory.history, next_memory.prior_step
+        if callback_stop:
             sample(float(current.t),current)
             return finish('callback')
         if terminal is not None:

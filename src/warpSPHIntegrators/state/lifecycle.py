@@ -2,6 +2,8 @@
 
 from typing import Optional
 
+from warpSPHIntegrators.state.evaluation import resource_scope, resources_enabled
+
 from warpSPHIntegrators.state.fields import copy_finalized_fields
 from warpSPHIntegrators.state.specs import ComponentUpdateSpec, PositionUpdateSpec, StageResult, StateBlend, explicit_step, semi_implicit_position_step
 
@@ -182,11 +184,26 @@ def finalizeSystem(currentSystem , initialSystem , dt, *args, lastStageSystem=No
 
 
 def updateStep(initialState, currentState, dt, f, *args, **kwargs):
+    if resources_enabled():
+        with resource_scope('rhs', state=currentState):
+            return _update_step(initialState, currentState, dt, f, *args, **kwargs)
+    return _update_step(initialState, currentState, dt, f, *args, **kwargs)
+
+
+def _update_step(initialState, currentState, dt, f, *args, **kwargs):
     with record_function("[Integration] Update Step"):
         preprocessSystem(currentState, initialState, dt, *args, **kwargs)
         k, r = split_return(f(currentState, dt, *args, **kwargs))
         postprocessSystem(initialState, currentState, dt, r, *args, **kwargs)
         return k, r
+
+
+def evaluate_stage(key, initialState, currentState, dt, f, *args, **kwargs):
+    """Associate a stage identity without forwarding private kwargs to the RHS."""
+    if resources_enabled():
+        with resource_scope('stage', state=currentState, key=key):
+            return updateStep(initialState, currentState, dt, f, *args, **kwargs)
+    return _update_step(initialState, currentState, dt, f, *args, **kwargs)
     
 
 # from warpSPHIntegrators.integration import *

@@ -31,6 +31,7 @@ CATEGORIES = {
         'test_groundwork.py',
         'test_kwargs_passthrough.py',
         'test_state.py',
+        'test_evaluation_resources.py',
         'test_test_gates.py',
         'test_tensor.py',
         'test_run.py', 'test_run_outputs.py', 'test_operator_splitting.py', 'test_algorithm_switch.py', 'test_function_map.py',

@@ -318,3 +318,29 @@ def test_scheme_does_not_mutate_the_caller_state(scheme):
     assert torch.equal(system.state.x, before_x), f'{scheme.name} mutated the caller position'
     assert torch.equal(system.state.u, before_u), f'{scheme.name} mutated the caller velocity'
     assert system.t == before_t, f'{scheme.name} mutated the caller time'
+
+
+@dataclass
+class OptionalIntegratedState(BaseState):
+    x: torch.Tensor = integrated('dxdt')
+    inactive: torch.Tensor | None = integrated('dinactive', default=None)
+
+
+def test_residual_with_inactive_integrated_fields_matches_flat_layout():
+    from warpSPHIntegrators.state import BlockState, flatten_integrated, state_difference, state_norm
+    a = OptionalIntegratedState(torch.tensor([3., 5.], dtype=torch.float64))
+    b = OptionalIntegratedState(torch.tensor([1., 2.], dtype=torch.float64))
+    for left, right in ((a, b), (BlockState((a, a)), BlockState((b, b)))):
+        delta = state_difference(left, right)
+        torch.testing.assert_close(flatten_integrated(delta), flatten_integrated(left)-flatten_integrated(right), rtol=0, atol=0)
+        assert state_norm(delta, 0., 1., reference=right) == pytest.approx((6.5)**.5)
+    assert state_difference(a,b).inactive is None
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+def test_residual_rejects_integrated_field_activation_change(reverse):
+    from warpSPHIntegrators.state import state_difference
+    a = OptionalIntegratedState(torch.tensor([1.]))
+    b = OptionalIntegratedState(torch.tensor([2.]), torch.tensor([3.]))
+    with pytest.raises(ValueError, match="'inactive' changed active layout"):
+        state_difference(b,a) if reverse else state_difference(a,b)

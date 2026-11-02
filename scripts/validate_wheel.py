@@ -80,20 +80,21 @@ def main():
         catalog = work / 'catalog.json'
         catalog.write_text((ROOT / 'docs/src/data/catalog.json').read_text())
         run([str(python), '-I', str(smoke), version, str(catalog)])
-        for name in ('test_conserved_lagrangian.py', 'test_projected_map.py'):
+        consumer_tests = ('test_conserved_lagrangian.py', 'test_projected_map.py', 'test_evaluation_resources.py')
+        for name in consumer_tests:
             shutil.copyfile(ROOT/'tests'/name, work/name)
-        # Run the actual custom-state continuation tests against the installed
+        # Run the custom-state continuation and resource tests against the installed
         # project. The shared-runtime mode already supplies pytest offline.
         if not args.reuse_dependencies:
             run([str(python), '-m', 'pip', 'install', 'pytest'])
         run([str(python), '-I', '-m', 'pytest', '-q', '--confcutdir', str(work),
-             str(work/'test_conserved_lagrangian.py'), str(work/'test_projected_map.py')])
+             *(str(work/name) for name in consumer_tests)])
         (output / 'report.json').write_text(json.dumps({
             'version':version, 'wheel':wheel.name, 'python':sys.version,
             'dependency_mode':'shared runtime, isolated project install' if args.reuse_dependencies else 'fresh dependency installation',
             'cwd_outside_checkout':True, 'isolated_python':True, 'result':'passed',
             'license_file':license_name,
-            'consumer_maps':'installed factory exports, analytic steps, gradients, custom-state in-memory continuation and portable-save rejection',
+            'consumer_maps':'installed factory exports, analytic steps, gradients, custom-state continuation, evaluation resources and portable-save rejection',
         }, indent=2)+'\n')
     print(f'Wheel gate passed; report: {output / "report.json"}')
 

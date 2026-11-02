@@ -74,7 +74,8 @@ from warpSPHIntegrators.solvers.krylov import JFNKSolver
 from warpSPHIntegrators.adapters.rhs import resolve
 from warpSPHIntegrators.solvers.nonlinear import record_solve_diagnostics, NonlinearSolver
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
-from warpSPHIntegrators.state.lifecycle import finalizeSystem, initializeSystem, reject_prior_step, updateStateEuler, updateStep
+from warpSPHIntegrators.state.evaluation import resource_scope
+from warpSPHIntegrators.state.lifecycle import evaluate_stage, finalizeSystem, initializeSystem, reject_prior_step, updateStateEuler, updateStep
 
 
 def _default_norm(rtol: float, atol: float):
@@ -167,14 +168,14 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
                 if a_ii == 0:
                     # Explicit stage (stage 0): no solve. The implicit callback owns
                     # the buffer; the explicit one runs on a throwaway clone.
-                    k_imp_i, r_imp_i = updateStep(initialState, base_state, dt, implicit_rhs,
+                    k_imp_i, r_imp_i = evaluate_stage(i, initialState, base_state, dt, implicit_rhs,
                                                   *args, **kwargs)
                     stage_state = base_state
                     solver_diagnostics.append(None)
                     if explicit_rhs is not None:
                         exp_state = base_state.initializeNewState(*args, **kwargs)
                         exp_state.t = t_i
-                        k_exp_i, r_exp_i = updateStep(initialState, exp_state, dt, explicit_rhs,
+                        k_exp_i, r_exp_i = evaluate_stage(i, initialState, exp_state, dt, explicit_rhs,
                                                       *args, **kwargs)
                     else:
                         k_exp_i, r_exp_i = None, None
@@ -195,7 +196,8 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
                     if verbose:
                         print(f"[Integrator] {name} stage {i}: solving "
                               f"Y = base + {a_ii:.4f}*dt*f_imp(Y) at t={t_i:.4f}")
-                    solve_result = solver.solve(step_fn, y0, norm, **solver_opts)
+                    with resource_scope('stage', state=y0, key=i):
+                        solve_result = solver.solve(step_fn, y0, norm, **solver_opts)
                     solver_diagnostics.append(record_solve_diagnostics(solve_result))
 
                     if isinstance(solver, JFNKSolver) or 'k' not in box:
@@ -208,8 +210,9 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
                         for field_name in integrated_field_names(solve_result.y):
                             setattr(stage_ref, field_name, getattr(solved_ref, field_name))
                         stage_state.t = t_i
-                        k_imp_i, r_imp_i = updateStep(initialState, stage_state, dt, implicit_rhs,
-                                                      *args, **kwargs)
+                        with resource_scope('materialize', state=stage_state):
+                            k_imp_i, r_imp_i = evaluate_stage(i, initialState, stage_state, dt, implicit_rhs,
+                                                            *args, **kwargs)
                     else:
                         k_imp_i, r_imp_i = box['k'], box['r']
                         stage_state = box['Y']
@@ -219,7 +222,7 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
                         # integrated fields, preprocess recomputes the copied ones.
                         exp_state = stage_state.initializeNewState(*args, **kwargs)
                         exp_state.t = t_i
-                        k_exp_i, r_exp_i = updateStep(initialState, exp_state, dt, explicit_rhs,
+                        k_exp_i, r_exp_i = evaluate_stage(i, initialState, exp_state, dt, explicit_rhs,
                                                       *args, **kwargs)
                     else:
                         k_exp_i, r_exp_i = None, None

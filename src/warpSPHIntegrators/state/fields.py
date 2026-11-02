@@ -471,7 +471,13 @@ def _diff_dataclass(a, b):
     for f in dataclasses.fields(a):
         value_a = getattr(a, f.name)
         if field_behavior(f) == 'integrated':
-            kwargs[f.name] = value_a - getattr(b, f.name)
+            value_b = getattr(b, f.name)
+            if value_a is None or value_b is None:
+                if value_a is not None or value_b is not None:
+                    raise ValueError(f'state_difference: integrated field {f.name!r} changed active layout')
+                kwargs[f.name] = None
+            else:
+                kwargs[f.name] = value_a - value_b
         else:
             kwargs[f.name] = _op(value_a, False)
     return type(a)(**kwargs)

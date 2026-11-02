@@ -16,6 +16,7 @@ from collections.abc import Mapping
 from typing import Any, Callable, NamedTuple, Optional, Protocol, TypedDict, runtime_checkable
 
 from warpSPHIntegrators.state.fields import flatten_integrated, unflatten_integrated
+from warpSPHIntegrators.state.evaluation import evaluate_in_scope
 
 
 def validate_solver_options(options):
@@ -179,7 +180,7 @@ class FixedPointSolver:
         y = y0
         n = 0
         for _ in range(iterations):
-            y_new = step(y)
+            y_new = evaluate_in_scope('residual', step, y)
             n += 1
             residual = norm(y_new, y) if norm is not None else None
             if tol is not None and residual is not None and residual < tol:
@@ -223,7 +224,7 @@ class RelaxedFixedPointSolver(FixedPointSolver):
 
         y = y0
         for n in range(1, iterations + 1):
-            y_step = step(y)
+            y_step = evaluate_in_scope('residual', step, y)
             y_flat = flatten_integrated(y)
             y_new = unflatten_integrated(
                 y_flat + relaxation * (flatten_integrated(y_step) - y_flat), y_step

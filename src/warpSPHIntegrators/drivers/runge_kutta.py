@@ -2,7 +2,7 @@
 import inspect
 
 
-from warpSPHIntegrators.state.lifecycle import finalizeSystem, hostTime, initializeSystem, unpack_prior_step, updateStateEuler, updateStep
+from warpSPHIntegrators.state.lifecycle import evaluate_stage, finalizeSystem, hostTime, initializeSystem, unpack_prior_step, updateStateEuler, updateStep
 
 
 from warpSPHIntegrators.state.fields import state_difference
@@ -82,7 +82,7 @@ def _RungeKuttaBOnce(initialState, dt, f, butcherTableau, *args, _initExtra=None
             else:
                 print(f"[Integrator] Running first step to compute k0")
         if priorStep is None:
-            k0, r0 = updateStep(initialState, currentState, dt, f, *args, **_stageKwargs(0))
+            k0, r0 = evaluate_stage(0, initialState, currentState, dt, f, *args, **_stageKwargs(0))
         else:
             k0, r0 = unpack_prior_step(priorStep, verbose)
         ks = [k0]
@@ -104,7 +104,7 @@ def _RungeKuttaBOnce(initialState, dt, f, butcherTableau, *args, _initExtra=None
             with record_function(f"[Integration] Butcher: k{ic+1}"):
                 if verbose:
                     print(f"[Integrator] Computing k{ic+1} with c={c:.4f} and a={current_as}")
-                k, r = updateStep(initialState, currentState, dt, f, *args, **_stageKwargs(ic + 1))
+                k, r = evaluate_stage(ic + 1, initialState, currentState, dt, f, *args, **_stageKwargs(ic + 1))
                 ks.append(k)
                 rs.append(r)
 

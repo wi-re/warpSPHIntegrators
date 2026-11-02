@@ -1,7 +1,13 @@
 """Full-state contracts, field ownership and typed component updates."""
 from importlib import import_module as _import_module
 
-_EXPORTS = {'BaseState': ('warpSPHIntegrators.state.fields', 'BaseState'),
+_EXPORTS = {
+ 'EvaluationContext': ('warpSPHIntegrators.state.evaluation', 'EvaluationContext'),
+ 'EvaluationResources': ('warpSPHIntegrators.state.evaluation', 'EvaluationResources'),
+ 'ResourceInvalidated': ('warpSPHIntegrators.state.evaluation', 'ResourceInvalidated'),
+ 'evaluation_resources': ('warpSPHIntegrators.state.evaluation', 'evaluation_resources'),
+ 'current_evaluation': ('warpSPHIntegrators.state.evaluation', 'current_evaluation'),
+ 'resource_scope': ('warpSPHIntegrators.state.evaluation', 'resource_scope'),'BaseState': ('warpSPHIntegrators.state.fields', 'BaseState'),
  'BlockState': ('warpSPHIntegrators.state.fields', 'BlockState'),
  'IntegrationSystem': ('warpSPHIntegrators.state.protocol', 'IntegrationSystem'),
  'BaseIntegrationSystem': ('warpSPHIntegrators.state.protocol', 'BaseIntegrationSystem'),

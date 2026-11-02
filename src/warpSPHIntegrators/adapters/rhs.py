@@ -28,6 +28,7 @@ import torch
 
 from warpSPHIntegrators.state.fields import flatten_integrated, unflatten_integrated
 from warpSPHIntegrators.state.lifecycle import split_return
+from warpSPHIntegrators.state.evaluation import evaluate_in_scope, scoped_function
 
 #: The capability names an :class:`RHS` may declare.
 CAPABILITIES = frozenset({'explicit', 'implicit', 'linear', 'nonlinear', 'conservative', 'dissipative'})
@@ -92,7 +93,7 @@ def _additive_combined(explicit, implicit):
 def _semilinear_combined(linear, nonlinear):
     """``f = L·y + N``; an absent part contributes nothing."""
     def combined(state, dt, *args, **kwargs):
-        k_l, _ = split_return(linear(state, dt, *args, **kwargs)) if linear is not None else (None, None)
+        k_l, _ = split_return(evaluate_in_scope('linear_action', linear, state, dt, *args, **kwargs)) if linear is not None else (None, None)
         k_n, _ = split_return(nonlinear(state, dt, *args, **kwargs)) if nonlinear is not None else (None, None)
         if k_l is None:
             return k_n
@@ -239,7 +240,7 @@ def _synthesize_nonlinear(combined: Callable, linear: Callable) -> Callable:
     """``N(state) = f(state) − L·y(state)``."""
     def nonlinear(state, dt, *args, **kwargs):
         k_c, _ = split_return(combined(state, dt, *args, **kwargs))
-        k_l, _ = split_return(linear(state, dt, *args, **kwargs))
+        k_l, _ = split_return(evaluate_in_scope('linear_action', linear, state, dt, *args, **kwargs))
         return sub_updates(k_c, k_l)
     return nonlinear
 
@@ -296,6 +297,8 @@ def resolve(f, *, scheme_name: str, need_linear: bool = False,
         nonlinear = f
     if need_linear and linear is None:
         raise _capability_error(scheme_name, f, 'linear')
+    if linear is not None:
+        linear = scoped_function('linear_action', linear)
     conservative=f._conservative if isinstance(f,RHS) else None
     dissipative=f._dissipative if isinstance(f,RHS) else None
     for needed,part,key in ((need_conservative,conservative,'conservative'),(need_dissipative,dissipative,'dissipative')):

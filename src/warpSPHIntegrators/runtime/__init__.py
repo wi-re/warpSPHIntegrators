@@ -2,6 +2,7 @@
 from importlib import import_module as _import_module
 
 _EXPORTS = {'solve': ('warpSPHIntegrators.runtime.run', 'solve'),
+ 'Continuation': ('warpSPHIntegrators.runtime.run', 'Continuation'),
  'Event': ('warpSPHIntegrators.runtime.run', 'Event'),
  'EventHit': ('warpSPHIntegrators.runtime.run', 'EventHit'),
  'save_checkpoint': ('warpSPHIntegrators.runtime.checkpoint', 'save_checkpoint'),

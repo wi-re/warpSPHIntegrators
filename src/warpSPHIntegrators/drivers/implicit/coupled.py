@@ -54,7 +54,8 @@ from warpSPHIntegrators.state.history import HistoryEntry
 from warpSPHIntegrators.solvers.krylov import JFNKSolver
 from warpSPHIntegrators.solvers.nonlinear import record_solve_diagnostics, NonlinearSolver
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
-from warpSPHIntegrators.state.lifecycle import finalizeSystem, initializeSystem, reject_prior_step, updateStateEuler, updateStep
+from warpSPHIntegrators.state.evaluation import resource_scope
+from warpSPHIntegrators.state.lifecycle import evaluate_stage, finalizeSystem, initializeSystem, reject_prior_step, updateStateEuler, updateStep
 
 
 def _default_norm(rtol: float, atol: float):
@@ -126,7 +127,7 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
             for j in range(s):
                 Y_j = Y.states[j]
                 Y_j.t = t_i[j]
-                k_j, r_j = updateStep(initialState, Y_j, dt, f, *args, **kwargs)
+                k_j, r_j = evaluate_stage(j, initialState, Y_j, dt, f, *args, **kwargs)
                 ks.append(k_j)
                 rs.append(r_j)
             outs = []
@@ -210,7 +211,8 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
                 for field_name in integrated_field_names(solve_result.y.states[i]):
                     setattr(stage_ref, field_name, getattr(solved_ref, field_name))
                 buffer_i.t = t_i[i]
-                k_i, r_i = updateStep(initialState, buffer_i, dt, f, *args, **kwargs)
+                with resource_scope('materialize', state=buffer_i):
+                    k_i, r_i = evaluate_stage(i, initialState, buffer_i, dt, f, *args, **kwargs)
                 ks.append(k_i)
                 rs.append(r_i)
                 stage_states.append(buffer_i)

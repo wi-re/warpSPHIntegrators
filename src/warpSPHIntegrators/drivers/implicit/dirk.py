@@ -18,7 +18,8 @@ from warpSPHIntegrators.solvers.nonlinear import record_solve_diagnostics, Nonli
 
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 
-from warpSPHIntegrators.state.lifecycle import finalizeSystem, initializeSystem, reject_prior_step, unpack_prior_step, updateStateEuler, updateStep
+from warpSPHIntegrators.state.evaluation import resource_scope
+from warpSPHIntegrators.state.lifecycle import evaluate_stage, finalizeSystem, initializeSystem, reject_prior_step, unpack_prior_step, updateStateEuler, updateStep
 
 def _dirk_reuses_first_stage(tableau: butcherTableau) -> bool:
     """True iff this DIRK tableau consumes a reused ``k0`` losslessly.
@@ -130,7 +131,7 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
                         # explicit) RHS evaluation per step at no order cost.
                         k_i, r_i = unpack_prior_step(priorStep, verbose)
                     else:
-                        k_i, r_i = updateStep(initialState, base_state, dt, f, *args, **kwargs)
+                        k_i, r_i = evaluate_stage(i, initialState, base_state, dt, f, *args, **kwargs)
                     stage_state = base_state
                     solver_diagnostics.append(None)
                 else:
@@ -158,7 +159,8 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
                     context = dict(stage_opts.get('preconditioner_context',getattr(solver,'preconditioner_context',None)) or {})
                     context.update(dt=dt,stage_index=i,stage_time=t_i,stage_coefficient=float(a_ii*dt))
                     stage_opts['preconditioner_context'] = context
-                    solve_result = solver.solve(step_fn, y0, norm, **stage_opts)
+                    with resource_scope('stage', state=y0, key=i):
+                        solve_result = solver.solve(step_fn, y0, norm, **stage_opts)
                     solver_diagnostics.append(record_solve_diagnostics(solve_result))
                     # `box['Y']`/`box['k']` come from the *last* `step_fn` call, i.e. the
                     # last RHS evaluation of this stage -- the same "buffer the last
@@ -177,7 +179,8 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
                         for field_name in integrated_field_names(solve_result.y):
                             setattr(stage_ref, field_name, getattr(solved_ref, field_name))
                         stage_state.t = t_i
-                        k_i, r_i = updateStep(initialState, stage_state, dt, f, *args, **kwargs)
+                        with resource_scope('materialize', state=stage_state):
+                            k_i, r_i = evaluate_stage(i, initialState, stage_state, dt, f, *args, **kwargs)
                     else:
                         k_i, r_i = box['k'], box['r']
                         stage_state = box['Y']

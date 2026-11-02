@@ -1,6 +1,6 @@
 # Repository execution plan
 
-Updated 23 October 2026. This is the sole current task list. The
+Updated 2 November 2026. This is the sole current task list. The
 [completed-work index](docs/development/completed-work.md) owns completion and
 evidence links; the [survey and cleanup sequence](docs/development/repository-survey-2026-10-23.md)
 records the approved reconciliation scope. Historical schedules in specialist
@@ -43,6 +43,23 @@ retains consumer/release qualification, license inclusion and local hosting-stat
 classification. Cleanup made no numerical-driver changes.
 
 ## Current execution queue
+
+### Evaluation resources and accepted continuation (user, 2 November 2026)
+
+First contract checkpoint implemented and qualified in isolated
+`codex/integrator-resource-lifecycle`, based on `1fea2a3`: optional stage/JFNK/
+probe/linear-action resource scopes, frozen implicit-gradient resources and
+accepted continuation memory. Thirty synthetic cases; broad CPU selection
+2,986 passes/471 skips, final targeted 143 passes, installed consumers 47 passes.
+Default compatibility follow-up: preserve raw linear callback identity/standard
+pickle, bypass disabled RHS/stage scopes, and handle matching inactive optional
+integrated fields in residual subtraction. Final 922 passes/44 skips and 49 installed
+consumer passes; small interleaved CPU benchmarks span −1.58% to +0.34% versus base.
+Downstream CompSPH/CRK preparation/FD-JFNK adapter is implemented in warpSPH;
+application renewal, sorting and implicit support AD remain unqualified.
+Keep SPH
+search/sorting out of integrator formulas. Scope, tests and limitations:
+[evaluation resources](docs/development/evaluation-resources.md).
 
 ### Establish a backend performance baseline
 

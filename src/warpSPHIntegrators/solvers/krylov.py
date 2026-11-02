@@ -23,6 +23,8 @@ from typing import Callable, Optional
 import torch
 import torch.autograd.forward_ad as fwAD
 
+from warpSPHIntegrators.state.evaluation import capture_resources, current_evaluation, evaluate_in_scope, resource_scope
+
 from warpSPHIntegrators.state.fields import BlockState, _maybe_reference_state, flatten_integrated, integrated_field_names, replace_integrated_fields, unflatten_integrated
 from warpSPHIntegrators.solvers.nonlinear import SolveDiagnostics, SolveResult
 
@@ -73,7 +75,7 @@ def fd_matvec(step: Callable, Y, y_flat: torch.Tensor, G_y: torch.Tensor,
     def matvec(v: torch.Tensor) -> torch.Tensor:
         h = eps if eps is not None else _fd_epsilon(y_norm, v)
         Y_pert = unflatten_integrated(y_flat + h * v, Y)
-        G_pert = (y_flat + h * v) - flatten_integrated(step(Y_pert))
+        G_pert = (y_flat + h * v) - flatten_integrated(evaluate_in_scope('fd_probe', step, Y_pert))
         return (G_pert - G_y) / h
     return matvec
 
@@ -169,7 +171,7 @@ def jvp_matvec(step: Callable, Y) -> Callable[[torch.Tensor], torch.Tensor]:
                 }
                 Y_dual = replace_integrated_fields(Y, replacements)
 
-            result = step(Y_dual)
+            result = evaluate_in_scope('jvp_probe', step, Y_dual)
 
             result_state = _maybe_reference_state(result)
             tangent_parts = []
@@ -599,108 +601,111 @@ class JFNKSolver:
         last_norm = None
         stagnant_count = 0
         backtracks = 0
-        for _ in range(max_iterations):
-            Y_step = step(Y)
-            n += 1
-            nv = norm_fn(Y, Y_step)
-            if not math.isfinite(nv):
-                return SolveResult(Y, False, n, SolveDiagnostics(
-                    residual=nv, gmres_iterations=total_gmres_iterations,
-                    rhs_evaluations=n, line_search_backtracks=backtracks,
-                    termination='invalid_residual'))
-            if nv < newton_tol:
-                return SolveResult(Y_step, True, n, SolveDiagnostics(
-                    residual=nv, gmres_iterations=total_gmres_iterations,
-                    rhs_evaluations=n, line_search_backtracks=backtracks,
-                    termination='tolerance'))
-
-            if best_norm is not None and nv >= max(best_norm, last_norm) * stagnation_ratio:
-                stagnant_count += 1
-                if stagnant_count >= stagnation_patience:
-                    # Not "gave up" -- this plateau is this problem's
-                    # (resolution- and precision-dependent) floor, and
-                    # nv is already the best correction reached; further
-                    # iterations only re-measure the same noise. The check is
-                    # against the *worse* of the best-so-far and the previous
-                    # iterate's residual: a transient Newton overshoot (the
-                    # residual rising, then falling again as the iterates
-                    # return to the convergence basin) improves on its
-                    # predecessor well past the ratio and resets the count,
-                    # while a true floor wobbles at most round-off scale
-                    # around the same value.
+        for linearization_index in range(max_iterations):
+            with resource_scope('linearization', state=Y, key=linearization_index):
+                Y_step = evaluate_in_scope('residual', step, Y)
+                n += 1
+                nv = norm_fn(Y, Y_step)
+                if not math.isfinite(nv):
+                    return SolveResult(Y, False, n, SolveDiagnostics(
+                        residual=nv, gmres_iterations=total_gmres_iterations,
+                        rhs_evaluations=n, line_search_backtracks=backtracks,
+                        termination='invalid_residual'))
+                if nv < newton_tol:
                     return SolveResult(Y_step, True, n, SolveDiagnostics(
                         residual=nv, gmres_iterations=total_gmres_iterations,
                         rhs_evaluations=n, line_search_backtracks=backtracks,
-                        termination='stagnation'))
-            else:
-                stagnant_count = 0
-            best_norm = min(best_norm, nv) if best_norm is not None else nv
-            last_norm = nv
+                        termination='tolerance'))
 
-            y_flat = flatten_integrated(Y)
-            G_y = y_flat - flatten_integrated(Y_step)
-            matvec_fn = (jvp_matvec(step, Y) if matvec_kind == 'jvp'
-                         else fd_matvec(step, Y, y_flat, G_y, eps=fd_eps))
-            if preconditioner is not None:
-                # Adapt the caller's 3-arg preconditioner(v, state, context) to
-                # the 1-arg operator gmres consumes, bound to this iterate: the
-                # preconditioner approximates J_G(Y)^{-1} at the current Newton
-                # iterate Y. gmres is called synchronously in this iteration, so
-                # the closure over Y / context is stable for the whole call.
-                context = {'state': Y, **preconditioner_context}
-                _gmres_prec = lambda v: preconditioner(v, Y, context)
-            else:
-                _gmres_prec = None
-            delta, _gmres_iters = gmres(
-                matvec_fn, -G_y, tol=gmres_tol,
-                maxiter=gmres_maxiter if gmres_maxiter is not None else y_flat.numel(),
-                restart=gmres_restart,
-                preconditioner=_gmres_prec,
-                preconditioning=preconditioning,
-            )
-            total_gmres_iterations += _gmres_iters
-            if not line_search:
-                Y = unflatten_integrated(y_flat + delta, Y)
-                continue
-            # Backtracking on the trial residual: shrink the Newton correction
-            # until the residual actually drops, instead of accepting a full
-            # correction that makes the problem worse (the regime a badly
-            # scaled or noise-dominated matvec produces). Each trial is one
-            # extra ``step`` evaluation, so it counts toward ``n`` exactly like
-            # the base residual does -- the documented cost model keeps
-            # holding: total step evaluations = rhs_evaluations +
-            # gmres_iterations (docs/research/integrators/notes-3-4.md).
-            alpha = 1.0
-            while True:
-                Y_trial = unflatten_integrated(y_flat + alpha * delta, Y)
-                Y_trial_step = step(Y_trial)
-                n += 1
-                nv_trial = norm_fn(Y_trial, Y_trial_step)
-                if math.isfinite(nv_trial) and nv_trial < nv:
-                    Y = Y_trial
-                    break
-                alpha *= 0.5
-                backtracks += 1
-                if alpha < line_search_min_step:
-                    # No damping produced a decrease. The current iterate is
-                    # the best one measured so far (acceptance is strict
-                    # decrease), so that plateau *is* this solve's floor --
-                    # the same reading the no-line-search path gives a
-                    # non-improving plateau (the 'stagnation' exit above):
-                    # the best available answer, not a failure. That covers
-                    # both a genuinely converged answer at the precision
-                    # floor (float32 Newton: the correction falls below
-                    # ulp/2 and no damping can decrease the residual) and a
-                    # matvec bad enough that no damped step helps.
-                    return SolveResult(Y_step, True, n, SolveDiagnostics(
-                        residual=nv, gmres_iterations=total_gmres_iterations,
-                        rhs_evaluations=n,
-                        termination='stagnation',
-                        line_search_backtracks=backtracks))
+                if best_norm is not None and nv >= max(best_norm, last_norm) * stagnation_ratio:
+                    stagnant_count += 1
+                    if stagnant_count >= stagnation_patience:
+                        # Not "gave up" -- this plateau is this problem's
+                        # (resolution- and precision-dependent) floor, and
+                        # nv is already the best correction reached; further
+                        # iterations only re-measure the same noise. The check is
+                        # against the *worse* of the best-so-far and the previous
+                        # iterate's residual: a transient Newton overshoot (the
+                        # residual rising, then falling again as the iterates
+                        # return to the convergence basin) improves on its
+                        # predecessor well past the ratio and resets the count,
+                        # while a true floor wobbles at most round-off scale
+                        # around the same value.
+                        return SolveResult(Y_step, True, n, SolveDiagnostics(
+                            residual=nv, gmres_iterations=total_gmres_iterations,
+                            rhs_evaluations=n, line_search_backtracks=backtracks,
+                            termination='stagnation'))
+                else:
+                    stagnant_count = 0
+                best_norm = min(best_norm, nv) if best_norm is not None else nv
+                last_norm = nv
 
-        Y_step = step(Y)
-        n += 1
-        residual = norm_fn(Y, Y_step)
+                y_flat = flatten_integrated(Y)
+                G_y = y_flat - flatten_integrated(Y_step)
+                matvec_fn = (jvp_matvec(step, Y) if matvec_kind == 'jvp'
+                             else fd_matvec(step, Y, y_flat, G_y, eps=fd_eps))
+                if preconditioner is not None:
+                    # Adapt the caller's 3-arg preconditioner(v, state, context) to
+                    # the 1-arg operator gmres consumes, bound to this iterate: the
+                    # preconditioner approximates J_G(Y)^{-1} at the current Newton
+                    # iterate Y. gmres is called synchronously in this iteration, so
+                    # the closure over Y / context is stable for the whole call.
+                    context = {'state': Y, **preconditioner_context}
+                    if current_evaluation() is not None:
+                        context['evaluation_context'] = current_evaluation()
+                    _gmres_prec = lambda v: evaluate_in_scope('preconditioner', preconditioner, v, Y, context)
+                else:
+                    _gmres_prec = None
+                delta, _gmres_iters = gmres(
+                    matvec_fn, -G_y, tol=gmres_tol,
+                    maxiter=gmres_maxiter if gmres_maxiter is not None else y_flat.numel(),
+                    restart=gmres_restart,
+                    preconditioner=_gmres_prec,
+                    preconditioning=preconditioning,
+                )
+                total_gmres_iterations += _gmres_iters
+                if not line_search:
+                    Y = unflatten_integrated(y_flat + delta, Y)
+                    continue
+                # Backtracking on the trial residual: shrink the Newton correction
+                # until the residual actually drops, instead of accepting a full
+                # correction that makes the problem worse (the regime a badly
+                # scaled or noise-dominated matvec produces). Each trial is one
+                # extra ``step`` evaluation, so it counts toward ``n`` exactly like
+                # the base residual does -- the documented cost model keeps
+                # holding: total step evaluations = rhs_evaluations +
+                # gmres_iterations (docs/research/integrators/notes-3-4.md).
+                alpha = 1.0
+                while True:
+                    Y_trial = unflatten_integrated(y_flat + alpha * delta, Y)
+                    Y_trial_step = evaluate_in_scope('line_search', step, Y_trial)
+                    n += 1
+                    nv_trial = norm_fn(Y_trial, Y_trial_step)
+                    if math.isfinite(nv_trial) and nv_trial < nv:
+                        Y = Y_trial
+                        break
+                    alpha *= 0.5
+                    backtracks += 1
+                    if alpha < line_search_min_step:
+                        # No damping produced a decrease. The current iterate is
+                        # the best one measured so far (acceptance is strict
+                        # decrease), so that plateau *is* this solve's floor --
+                        # the same reading the no-line-search path gives a
+                        # non-improving plateau (the 'stagnation' exit above):
+                        # the best available answer, not a failure. That covers
+                        # both a genuinely converged answer at the precision
+                        # floor (float32 Newton: the correction falls below
+                        # ulp/2 and no damping can decrease the residual) and a
+                        # matvec bad enough that no damped step helps.
+                        return SolveResult(Y_step, True, n, SolveDiagnostics(
+                            residual=nv, gmres_iterations=total_gmres_iterations,
+                            rhs_evaluations=n,
+                            termination='stagnation',
+                            line_search_backtracks=backtracks))
+        with resource_scope('linearization', state=Y, key=max_iterations):
+            Y_step = evaluate_in_scope('residual', step, Y)
+            n += 1
+            residual = norm_fn(Y, Y_step)
         return SolveResult(Y_step, residual < newton_tol, n, SolveDiagnostics(
             residual=residual, gmres_iterations=total_gmres_iterations,
             rhs_evaluations=n, line_search_backtracks=backtracks,
@@ -742,20 +747,21 @@ class JFNKSolver:
         path plus one `requires_grad` scan, and `_solve_core`'s diagnostics are
         returned unchanged.
         """
-        differentiable = torch.is_grad_enabled() and _state_requires_grad(y0)
-        with torch.no_grad():
-            result = self._solve_core(step, y0, norm, **opts)
-        if not differentiable:
-            return result
+        with resource_scope('nonlinear_solve', state=y0):
+            differentiable = torch.is_grad_enabled() and _state_requires_grad(y0)
+            with torch.no_grad():
+                result = self._solve_core(step, y0, norm, **opts)
+            if not differentiable:
+                return result
 
-        tol = opts.get('tol', self.tol)
-        y_attached = _implicit_diff_reattach(
-            step, result.y,
-            gmres_tol=opts.get('gmres_tol', self.gmres_tol) or tol,
-            gmres_maxiter=opts.get('gmres_maxiter', self.gmres_maxiter),
-            gmres_restart=opts.get('gmres_restart', self.gmres_restart),
-        )
-        return SolveResult(y_attached, result.converged, result.iterations, result.diagnostics)
+            tol = opts.get('tol', self.tol)
+            y_attached = _implicit_diff_reattach(
+                step, result.y,
+                gmres_tol=opts.get('gmres_tol', self.gmres_tol) or tol,
+                gmres_maxiter=opts.get('gmres_maxiter', self.gmres_maxiter),
+                gmres_restart=opts.get('gmres_restart', self.gmres_restart),
+            )
+            return SolveResult(y_attached, result.converged, result.iterations, result.diagnostics)
 
 
 def _state_requires_grad(state) -> bool:
@@ -779,6 +785,7 @@ def _implicit_diff_reattach(step: Callable, Y_star, *, gmres_tol: float,
     whatever `step` closes over, with the `(I - J^T)^-1` factor supplied by a
     backward hook rather than by unrolling.
     """
+    step = capture_resources(step)
     y_star = flatten_integrated(Y_star).detach()
 
     with torch.enable_grad():
