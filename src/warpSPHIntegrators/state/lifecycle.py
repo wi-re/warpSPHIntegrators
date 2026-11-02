@@ -39,10 +39,12 @@ def unpack_prior_step(priorStep, verbose: bool = False):
     backwards (see docs/research/integrators/baseline-audit-2026-08-05.md 2.4).
     """
     if isinstance(priorStep, StageResult):
-        verbosePrint(verbose, f"[Integrator] Reusing prior stage {priorStep}")
+        if verbose:
+            verbosePrint(True, f"[Integrator] Reusing prior stage {priorStep}")
         return priorStep.update, priorStep.aux
     if isinstance(priorStep, tuple):
-        verbosePrint(verbose, f"[Integrator] Reusing prior stage tuple {priorStep}")
+        if verbose:
+            verbosePrint(True, f"[Integrator] Reusing prior stage tuple {priorStep}")
         k, r = priorStep
         return k, r
     raise ValueError(

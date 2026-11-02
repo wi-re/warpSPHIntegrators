@@ -288,3 +288,28 @@ def test_lossless_reuse_does_not_warn():
             result = s(system, dt=0.05, f=prob.rhs, priorStep=prior)
             system, prior = result.state, result.stages[-1]
     assert not [w for w in caught if issubclass(w.category, RuntimeWarning)]
+
+
+@pytest.mark.parametrize("legacy_tuple", [False, True])
+def test_quiet_prior_unpack_does_not_format_retained_particle_data(legacy_tuple):
+    from warpSPHIntegrators.state import StageResult
+    from warpSPHIntegrators.state.lifecycle import unpack_prior_step
+
+    class QuietValue:
+        def __repr__(self):
+            raise AssertionError("quiet reuse must not format tensors or auxiliary state")
+
+    update, aux = QuietValue(), QuietValue()
+    prior = (update, aux) if legacy_tuple else StageResult(update=update, aux=aux)
+    result = unpack_prior_step(prior, verbose=False)
+    assert result[0] is update and result[1] is aux
+
+
+@pytest.mark.parametrize("legacy_tuple", [False, True])
+def test_verbose_prior_unpack_still_reports_reuse(legacy_tuple, capsys):
+    from warpSPHIntegrators.state import StageResult
+    from warpSPHIntegrators.state.lifecycle import unpack_prior_step
+
+    prior = ("derivative", "auxiliary") if legacy_tuple else StageResult(update="derivative", aux="auxiliary")
+    assert unpack_prior_step(prior, verbose=True) == ("derivative", "auxiliary")
+    assert "Reusing prior stage" in capsys.readouterr().out

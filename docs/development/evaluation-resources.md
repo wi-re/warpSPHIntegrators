@@ -234,3 +234,20 @@ implicit compatible energy, exact-JVP/implicit-AD support preparation and graph
 lists. Application renewal policy, sorting and accepted frontend layout adoption
 remain separate gates; no SPH data-management code is added to these integrator
 numerical formulas.
+
+
+## 2026-11-02 frontend continuation follow-up: quiet reuse cost
+
+The frontend UID/FSAL adapter CPU profile found that `unpack_prior_step` built
+the full prior-stage representation before `verbosePrint(False, ...)` discarded
+it. This formats retained tensors/auxiliary particle state in quiet runs, adding
+several milliseconds for small untruncated particle tensors and potentially
+forcing device reads. Guard formatting itself with `if verbose` for both
+`StageResult` and legacy `(update, aux)` inputs. Numerical values, argument
+unpacking and verbose output remain unchanged.
+
+Regression checks use objects whose repr raises in quiet mode, plus both verbose
+forms. Isolated worktree validation: test_step_reuse.py, test_groundwork.py and
+test_evaluation_resources.py: **759 passed / 415 skipped**, 161.84 s, including
+four new checks. Frontend continuation qualification and paired CPU timings are
+recorded in warpSPH/docs/particle_layout/CONTINUATION_ADAPTERS_2026-11-02.md.
