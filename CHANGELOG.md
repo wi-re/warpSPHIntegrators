@@ -6,6 +6,17 @@ All notable changes to `warpSPHIntegrators` are documented here. History before
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-03
+
+Coordinated GitHub checkpoint with warpSPH and warpSPHCore 0.7.1.
+
+- Add opt-in application evaluation-resource scopes for stages, JFNK probes and
+  linear actions, with accepted continuation memory and frozen implicit-gradient
+  resources. Preserve disabled-path behavior and callback identity.
+- Avoid formatting retained stages when reuse logging is disabled.
+
+
+
 ### Added
 
 - Added the static browser laboratory with float64 CPU and bounded float32

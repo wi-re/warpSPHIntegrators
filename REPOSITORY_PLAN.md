@@ -1,6 +1,6 @@
 # Repository execution plan
 
-Updated 2 November 2026. This is the sole current task list. The
+Updated 3 November 2026. This is the sole current task list. The
 [completed-work index](docs/development/completed-work.md) owns completion and
 evidence links; the [survey and cleanup sequence](docs/development/repository-survey-2026-10-23.md)
 records the approved reconciliation scope. Historical schedules in specialist
@@ -12,7 +12,7 @@ Package publication is separate.
 
 ## Current baseline
 
-The source declares version 0.7.0 and supplies 142 registered schemes plus
+The source declares version 0.7.1 and supplies 142 registered schemes plus
 parameterized backends. Execution Phases 1–8, the package/API refactor and the
 following documentation pass are complete within their recorded scope. Phase 8
 completed candidate review, including explicit deferrals and exclusions. The
@@ -41,6 +41,18 @@ site and fresh isolated-wheel checks pass. Source, editable metadata and the
 qualified wheel agree on 0.7.0. The [Batch 4 record](docs/development/repository-cleanup-batch4-2026-10-23.md)
 retains consumer/release qualification, license inclusion and local hosting-state
 classification. Cleanup made no numerical-driver changes.
+
+## Coordinated GitHub checkpoint (user, 3 November 2026)
+
+Align the frontend, Warp core and integrators at 0.7.1, validate built/installed
+artifacts, then push the main branches and v0.7.1 tags. C++ core development
+stays separate; no package-index upload is authorized by this GitHub checkpoint.
+Release checks pass: full CPU8,851 passed/639 skipped (592.10s),49 installed
+consumer controls, source/wheel/version/license agreement, catalog, repository
+links and import bindings, published examples and production documentation build.
+The paired three-wheel stack also passes14 installed application controls.
+Evidence is retained under the frontend .tmp/release-0.7.1 directory.
+Preserve the current runtime contracts and numerical qualifications.
 
 ## Current execution queue
 
