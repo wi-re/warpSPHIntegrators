@@ -179,11 +179,11 @@ cd docs
 npm run build
 ```
 
-Retained reports: [startup](evidence/phase6-startup.json),
-[low-order control](evidence/phase6-startup-control.json),
-[114-case scale gate](evidence/phase6-scale.json),
-[full CPU gate](evidence/phase6-full.json),
-[initial failing sweep](evidence/phase6-full-initial.json), [wheel](evidence/phase6-wheel.json).
+Retained reports: startup (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase6-startup.json`),
+low-order control (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase6-startup-control.json`),
+114-case scale gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase6-scale.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase6-full.json`),
+initial failing sweep (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase6-full-initial.json`), wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase6-wheel.json`).
 Raw trajectories/logs remain under `.tmp/phase6`. Spatial/field preconditioning
 is a prerequisite for reopening wave 9; repository Phase 7 is the next execution
 phase and retains its downstream-physics gates.

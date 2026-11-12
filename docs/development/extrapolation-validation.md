@@ -69,9 +69,9 @@ project imports and shared numerical dependencies. All 46 published Python
 blocks execute, with 13 labeled sketches. Catalog, repository links and production
 site build pass. Editable metadata remains historical 0.5.0; source/wheel are 0.6.1.
 
-Evidence: [consumer measurements](evidence/extrapolation-backend.json),
-[full CPU gate](evidence/extrapolation-full.json),
-[installed wheel](evidence/extrapolation-wheel.json).
+Evidence: consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/extrapolation-backend.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/extrapolation-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/extrapolation-wheel.json`).
 
 Reproduce:
 

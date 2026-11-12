@@ -76,7 +76,7 @@ The downstream SPH/GPU notebooks are not claimed as freshly executed experiments
 
 Root specialist pointers and NOTES anchor aliases are retained until the next
 documentation migration review. New links target maintained paths directly.
-That review occurred on 23 October: [cleanup Batch 3](repository-cleanup-batch3-2026-10-23.md)
+That review occurred on 23 October: cleanup Batch 3 (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch3-2026-10-23.md`)
 removed the temporary root files after migrating references. Numbered aliases
 remain in the numerical measurement index. The Phase 3 results above describe
 the original 14 October migration.
@@ -88,5 +88,5 @@ waves pin OrdinaryDiffEq 7.8.1; legacy methods with no captured primary-source
 revision explicitly retain that qualification. Names in the extra ExplicitTableaus
 inventory do not establish equivalence or justify registration.
 
-Machine-readable retained evidence: [Phase 1 full](evidence/phase1-full.json),
-[Phase 1 shards](evidence/phase1-shards.json), [Phase 2 full](evidence/phase2-full.json).
+Machine-readable retained evidence: Phase 1 full (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase1-full.json`),
+Phase 1 shards (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase1-shards.json`), Phase 2 full (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase2-full.json`).

@@ -117,6 +117,9 @@ def validate(root=ROOT):
         elif path.suffix == '.ipynb':
             notebooks += 1
             notebook = json.loads(path.read_text())
+            if any(cell.get('outputs') or cell.get('execution_count') is not None
+                   for cell in notebook['cells'] if cell['cell_type'] == 'code'):
+                errors.append(f'{path.relative_to(root)}: strip notebook execution outputs and counts')
             for i, cell in enumerate(notebook['cells']):
                 source = ''.join(cell['source'])
                 if cell['cell_type'] == 'markdown':
@@ -171,10 +174,6 @@ def validate(root=ROOT):
                 errors.append(f"{entry['name']}: implementation constructor does not resolve")
 
     errors.extend(validate_disposition_paths(ledger['other_dispositions'], root))
-
-    migrations = json.loads((root / 'docs/development/migration-map.json').read_text())
-    errors.extend(validate_disposition_paths(
-        [dict(name=f'Migration {old}', evidence=new) for old, new in migrations.items()], root))
 
     # Import-only inspection catches stale advanced paths in benchmarks,
     # coefficient tools and conditional test branches without executing them.

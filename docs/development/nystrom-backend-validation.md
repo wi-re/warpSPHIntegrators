@@ -83,10 +83,10 @@ different splitting error. These are finite-horizon toy observations, not SPH
 conservation guarantees. DPRKN12 reaches rounding on the fine consumer grid;
 its order qualification uses the separate coarse oscillator and polynomial tests.
 
-Consumer evidence: [mechanics/heat and source screening](evidence/nystrom-backend.json),
-[repeated stabilized scale/accuracy gate](evidence/nystrom-stabilized-regression.json).
-Final gates: [full CPU report](evidence/nystrom-backend-full.json) and
-[installed wheel](evidence/nystrom-backend-wheel.json).
+Consumer evidence: mechanics/heat and source screening (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/nystrom-backend.json`),
+repeated stabilized scale/accuracy gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/nystrom-stabilized-regression.json`).
+Final gates: full CPU report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/nystrom-backend-full.json`) and
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/nystrom-backend-wheel.json`).
 
 ```bash
 julia --startup-file=no scripts/coefficients/wave12/nystrom.jl /path/to/OrdinaryDiffEq/OnlvZ

@@ -14,7 +14,7 @@ projection system. [The qualification record](consumer-map-qualification-2026-10
 also records explicit portable-save rejection and the constant-only runner
 boundary. The source additions remain uncommitted; full application restart
 serialization is not inferred from the package tests. Batch 5 repeats the
-installed-wheel and focused checks in the [final cleanup validation](repository-cleanup-batch5-2026-10-23.md).
+installed-wheel and focused checks in the final cleanup validation (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`).
 
 ## Package files and shared edits
 
@@ -96,7 +96,7 @@ fixed registry remains at 142 methods.
 
 The runtime/test/configuration SHA-256 remains
 `a2c93827e5161b9ab53dc861bc6596c568b136b70e8598ee877c6241aa70c830`, matching the
-[survey full-suite report](evidence/repository-survey-2026-10-23-full.json) with
+survey full-suite report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/repository-survey-2026-10-23-full.json`) with
 8,797 passes and 639 skips. This documentation work reuses that unchanged full
 gate. Pre-existing implementation, test, export and hosting files are checked
 for byte preservation separately from the authorized root-plan rewrite.

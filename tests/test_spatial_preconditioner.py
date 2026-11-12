@@ -8,7 +8,6 @@ from warpSPHIntegrators import TensorState, tensor_rhs, get_scheme
 from warpSPHIntegrators.state import BlockState
 from warpSPHIntegrators.solvers import stage_shifted_preconditioner
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'benchmarks'))
-from collocation_prototypes import prototype_scheme,prototype_tableau
 
 
 def torch_factory(j,counts=None):
@@ -25,12 +24,12 @@ def torch_factory(j,counts=None):
     return build
 
 
-@pytest.mark.parametrize('family',['gauss3','radau3'])
+@pytest.mark.parametrize('family',['Gauss-Legendre 3','Radau IIA s=3'])
 def test_shifted_stage_transform_matches_full_spatial_block(family):
     n=7;s=3
     j=-torch.diag(torch.arange(1,n+1,dtype=torch.float64))
     j+=.2*(torch.eye(n,dtype=torch.float64).roll(1,0)+torch.eye(n,dtype=torch.float64).roll(-1,0))
-    a=torch.tensor(prototype_tableau(family).a)
+    a=torch.tensor(get_scheme(family).function.blockTableau.a)
     state=BlockState(tuple(TensorState(torch.ones(n,dtype=torch.float64)) for _ in range(s)))
     context=dict(dt=.1,tableau_a=a);v=torch.linspace(-1,1,s*n,dtype=torch.float64);calls=[]
     pre=stage_shifted_preconditioner(torch_factory(j,calls))
@@ -50,17 +49,17 @@ def test_stage_transform_rejects_bad_shifted_operator_and_singular_basis():
                 dict(dt=.1,tableau_a=np.array([[1.,1.],[0.,1.]])))
 
 
-@pytest.mark.parametrize('family',['gauss3','radau3'])
+@pytest.mark.parametrize('family',['Gauss-Legendre 3','Radau IIA s=3'])
 def test_preconditioned_flow_and_gradients_match_dense_linear_reference(family):
     n=5;j=-torch.diag(torch.arange(1,n+1,dtype=torch.float64))
     j+=.1*torch.ones(n,n,dtype=torch.float64)
     y=torch.linspace(.5,1,n,dtype=torch.float64,requires_grad=True)
-    method=prototype_scheme(family)
+    method=get_scheme(family)
     result=method(TensorState(y),.1,tensor_rhs(lambda t,y:j@y),solver_opts={
         'matvec':'jvp','tol':1e-12,'newton_tol':1e-9,
         'preconditioner':stage_shifted_preconditioner(torch_factory(j))})
     assert result.step_status.tolerance_converged
-    a,b,_,_=method.blockTableau;s=len(b)
+    a,b,_,_=method.function.blockTableau;s=len(b)
     matrix=torch.eye(s*n,dtype=torch.float64)-.1*torch.kron(torch.tensor(a),j)
     stage=torch.linalg.solve(matrix,y.repeat(s)).reshape(s,n)
     exact=y+.1*torch.sum(torch.tensor(b)[:,None]*(stage@j.T),dim=0)

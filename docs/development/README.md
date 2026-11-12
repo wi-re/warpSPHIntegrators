@@ -20,11 +20,6 @@
 
 ## Repository milestones
 
-- [Initial repository audit](repository-audit-2026-10-14.md)
-- [Repository survey and cleanup sequence](repository-survey-2026-10-23.md)
-- [Plan retirement and reference migration](repository-cleanup-batch3-2026-10-23.md)
-- [Contributor and release guidance qualification](repository-cleanup-batch4-2026-10-23.md)
-- [Final repository cleanup validation](repository-cleanup-batch5-2026-10-23.md)
 - [Phase 1 numerical and CI gates](phase1-validation.md)
 - [Phase 2 executable onboarding and catalog](phase2-validation.md)
 - [Phase 3 organization and provenance](phase3-validation.md)
@@ -71,7 +66,13 @@
 - [Consumer-map integration status](consumer-map-integration-status-2026-10-23.md)
 - [Consumer-map installed-wheel and continuation qualification](consumer-map-qualification-2026-10-23.md)
 
-The [migration map](migration-map.json) maps both original and intermediate
+The migration map (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/migration-map.json`) maps both original and intermediate
 filenames directly to retained destinations. The numerical index keeps the
 numbered NOTES anchors; the retired root redirects are no longer needed for
 repository navigation. Dated records retain their original counts and findings.
+
+Raw validation receipts and retired cleanup/migration records are available in
+Git `33df9b9418fdf2a9baf50ff4203d32f60bd971a1` and the external
+`warpSPHDevelopment/warpSPHIntegrators/archives/repository-cleanup-20261112-batch1/`
+directory. They are not required by ordinary builds or tests. Maintained method
+dispositions still validate implementation, regression and source-reference paths.

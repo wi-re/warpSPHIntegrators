@@ -48,5 +48,5 @@ The two new regression cases pass; the remaining numerical suite stays green.
 All 30 published Python blocks, generated catalog, 788 local links across 85
 Markdown documents and three notebooks, and the strict Docusaurus build pass.
 The full gate's logs and JUnit results are retained locally under
-`.tmp/fluid-only-removal`; its [environment/timing report](evidence/fluid-only-removal-full.json)
+`.tmp/fluid-only-removal`; its environment/timing report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/fluid-only-removal-full.json`)
 is tracked with this record.

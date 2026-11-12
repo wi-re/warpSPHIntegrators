@@ -33,7 +33,7 @@ for **22 passing tests**.
 
 ## Packaging and source boundaries
 
-The [wheel report](evidence/repository-cleanup-batch4-wheel.json) verifies version
+The wheel report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/repository-cleanup-batch4-wheel.json`) verifies version
 0.7.0 and isolated project installation, with numerical dependencies shared from
 the existing environment. Every imported package module resolves inside the
 temporary environment. The archive contains exactly the current Python module

@@ -112,9 +112,9 @@ source/test/config fingerprint matches the final backend batch. Catalog,
 repository links/anchors and production site build pass.
 
 Evidence: [source oracle](../../scripts/coefficients/wave10/adaptive_adams.json),
-[consumer measurements](evidence/adaptive-adams-backend.json),
-[installed wheel](evidence/adaptive-adams-wheel.json),
-[full CPU gate](evidence/adaptive-adams-full.json).
+consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/adaptive-adams-backend.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/adaptive-adams-wheel.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/adaptive-adams-full.json`).
 
 ```bash
 JULIA_DEPOT_PATH=/tmp/integrators-julia-oracle:$HOME/.julia julia --startup-file=no scripts/coefficients/wave10/adaptive_adams.jl "$HOME/.julia/packages/OrdinaryDiffEq/OnlvZ"

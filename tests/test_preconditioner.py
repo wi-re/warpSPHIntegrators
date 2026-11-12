@@ -21,6 +21,9 @@ suite is unaffected; ``test_jfnk.py`` remains the regression guard for that path
 """
 
 import pytest
+from warpSPHIntegrators import TensorState, tensor_rhs, get_scheme
+from warpSPHIntegrators.state import BlockState
+from warpSPHIntegrators.solvers import stage_block_preconditioner
 import torch
 
 from warpSPHIntegrators.solvers import JFNKSolver, diagonal_preconditioner, gmres, identity_preconditioner
@@ -264,3 +267,44 @@ def test_jfnk_preconditioner_receives_state_and_context():
     assert seen['state_is_iterate']
     assert seen['context_has_inv']
     assert seen['context_state_matches']
+
+def test_stage_block_preconditioner_solves_the_expected_per_dof_blocks():
+    n,s=5,3;a=get_scheme('Radau IIA s=3').function.blockTableau.a
+    diagonal=-torch.arange(1,s*n+1,dtype=torch.float64).reshape(s,n)
+    block=BlockState(tuple(TensorState(torch.ones(n,dtype=torch.float64)) for _ in range(s)))
+    context=dict(dt=.2,tableau_a=a)
+    vector=torch.linspace(-1,1,s*n,dtype=torch.float64)
+    prec=stage_block_preconditioner(diagonal)
+    actual=prec(vector,block,context).reshape(s,n)
+    for j in range(n):
+        matrix=torch.eye(s,dtype=torch.float64)-.2*torch.tensor(a)*diagonal[:,j].unsqueeze(0)
+        assert torch.allclose(matrix@actual[:,j],vector.reshape(s,n)[:,j],atol=1e-12)
+    with pytest.raises(ValueError,match='shape'):
+        stage_block_preconditioner(torch.ones(n+1))(vector,block,context)
+
+
+@pytest.mark.parametrize('family',['Gauss-Legendre 3','Radau IIA s=3'])
+def test_stage_coupling_reduces_krylov_cost_without_changing_solution(family):
+    n=32;rates=torch.logspace(0,4,n,dtype=torch.float64)
+    state=TensorState(torch.ones(n,dtype=torch.float64));f=tensor_rhs(lambda t,y:-rates*y)
+    opts=dict(matvec='jvp',tol=1e-10,newton_tol=1e-7,gmres_maxiter=300,max_iterations=8)
+    cold=get_scheme(family)(state,.01,f,solver_opts=opts)
+    pre=get_scheme(family)(state,.01,f,solver_opts=dict(opts,preconditioner=stage_block_preconditioner(-rates)))
+    assert pre.step_status.tolerance_converged
+    assert torch.allclose(cold.state.y,pre.state.y,atol=2e-9,rtol=2e-9)
+    assert pre.solver_diagnostics[0].gmres_iterations<cold.solver_diagnostics[0].gmres_iterations/5
+
+
+def test_implicit_first_stage_warm_guess_preserves_answer_and_stage_context():
+    scheme=get_scheme('SDIRK2');f=tensor_rhs(lambda t,y:-3*y)
+    state=TensorState(torch.ones(1,dtype=torch.float64))
+    first=scheme(state,.1,f,solver_opts=dict(matvec='jvp',tol=1e-12,newton_tol=1e-11))
+    contexts=[]
+    def identity(v,state,context):contexts.append(dict(context));return v
+    cold=scheme(first.state,.1,f,solver_opts=dict(matvec='jvp',tol=1e-12,newton_tol=1e-11))
+    warm=scheme(first.state,.1,f,warmStart=first.stages[0],solver_opts=dict(matvec='jvp',tol=1e-12,newton_tol=1e-11,preconditioner=identity))
+    assert torch.allclose(cold.state.y,warm.state.y,atol=1e-13,rtol=1e-13)
+    assert {c['stage_index'] for c in contexts}=={0,1}
+    assert all(c['stage_coefficient']>0 and c['dt']==.1 for c in contexts)
+    with pytest.raises(ValueError,match='implicit first stage'):
+        get_scheme('TR-BDF2')(state,.1,f,warmStart=first.stages[0])

@@ -23,11 +23,11 @@ separate integration limits below.
 | 15 October 2026 | Package/API migration | Focused packages, four root entry points, stored enum/checkpoint compatibility and supported-consumer CPU checks; [validation](package-refactor-validation.md), [migration guide](../docs/migration.md). The recorded pre-existing downstream FD/JVP tolerance failure and unavailable CUDA checks remain limits. |
 | 15 October 2026 | User documentation pass | Refreshed overview, selection/family/API/solver/run guides and examples; [validation](package-refactor-validation.md#documentation-work). The [README evidence](readme-validation.md) retains the understood oscillator, generated scheme tables and measured figures. |
 | 23 October 2026 | Browser laboratory and follow-ups | Browser CPU/WGSL maps, history, coefficient exports, CFL controls and versioned static assets; [laboratory validation](browser-laboratory-2026-10-23.md), [coefficient/CFL validation](browser-coefficients-2026-10-23.md), [maintained coverage](../../web/README.md). Counts in dated records describe their own snapshots. |
-| 23 October 2026 | Repository cleanup Batch 1 | Current queue and completion evidence reconciled; consumer files and integration limits accounted for in [the status record](consumer-map-integration-status-2026-10-23.md). The [survey](repository-survey-2026-10-23.md) retains the approved cleanup sequence. |
+| 23 October 2026 | Repository cleanup Batch 1 | Current queue and completion evidence reconciled; consumer files and integration limits accounted for in [the status record](consumer-map-integration-status-2026-10-23.md). The survey (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-survey-2026-10-23.md`) retains the approved cleanup sequence. |
 | 23 October 2026 | Repository cleanup Batch 2 | [Residual proposals reconciled](plan-reconciliation-2026-10-23.md); unique source/design material retained, 60 evidence references migrated and nonregistered ledger path/anchor validation added before retirement. |
-| 23 October 2026 | Repository cleanup Batch 3 | [Five specialist plans and five root redirects removed](repository-cleanup-batch3-2026-10-23.md); reference/index migration completed, 56 direct migration destinations checked and 52 notes aliases retained. |
-| 23 October 2026 | Repository cleanup Batch 4 | [Contributor/release guidance and editable metadata refreshed](repository-cleanup-batch4-2026-10-23.md); installed 0.7.0 wheel/license and [consumer continuation boundaries](consumer-map-qualification-2026-10-23.md) qualify package behavior. Source/consumer commits and publication remain separate. |
-| 23 October 2026 | Repository cleanup Batch 5 | [Final checks and closeout](repository-cleanup-batch5-2026-10-23.md); repository/examples/catalog/browser/site checks and a fresh installed wheel pass, preservation audit holds, and the unchanged full CPU fingerprint permits gate reuse. All five cleanup batches are complete. |
+| 23 October 2026 | Repository cleanup Batch 3 | Five specialist plans and five root redirects removed (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch3-2026-10-23.md`); reference/index migration completed, 56 direct migration destinations checked and 52 notes aliases retained. |
+| 23 October 2026 | Repository cleanup Batch 4 | Contributor/release guidance and editable metadata refreshed (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch4-2026-10-23.md`); installed 0.7.0 wheel/license and [consumer continuation boundaries](consumer-map-qualification-2026-10-23.md) qualify package behavior. Source/consumer commits and publication remain separate. |
+| 23 October 2026 | Repository cleanup Batch 5 | Final checks and closeout (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`); repository/examples/catalog/browser/site checks and a fresh installed wheel pass, preservation audit holds, and the unchanged full CPU fingerprint permits gate reuse. All five cleanup batches are complete. |
 
 ## Expansion and numerical qualifications
 
@@ -65,21 +65,21 @@ boundaries.
 
 ## Current validation baseline
 
-The [final cleanup validation](repository-cleanup-batch5-2026-10-23.md) reuses the
-[Batch 4 full CPU report](evidence/repository-cleanup-batch4-2026-10-23-full.json), which
+The final cleanup validation (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`) reuses the
+Batch 4 full CPU report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/repository-cleanup-batch4-2026-10-23-full.json`), which
 records **8,812 passed and 639 skipped**, eight workers and one numerical thread
-per worker. Ten validator and five consumer continuation/boundary cases extend the [survey baseline](evidence/repository-survey-2026-10-23-full.json)
+per worker. Ten validator and five consumer continuation/boundary cases extend the survey baseline (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/repository-survey-2026-10-23-full.json`)
 without changing numerical runtime or category assignments. Its fingerprint
 matches the final runtime/tests/configuration after packaging/test qualification.
 Batch 5 reruns examples, catalogs, browser CPU checks and the production
 site build. Editable metadata agrees with source version 0.7.0; earlier
 reports preserve their historical 0.5.0 metadata. The
-[current wheel](evidence/repository-cleanup-batch5-wheel.json) includes both
+current wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/repository-cleanup-batch5-wheel.json`) includes both
 consumer maps and continuation checks, extending the older 15 October scope.
 
 The [architecture rationale](architecture.md#package-design-rationale) and
 [initial consumer audit](package-refactor-validation.md#initial-consumer-audit)
 retain the refactor's unique decisions. The [specialist-plan reconciliation](plan-reconciliation-2026-10-23.md)
-assigns remaining scope and triggers. The [original repository audit](repository-audit-2026-10-14.md) and dated numerical
+assigns remaining scope and triggers. The original repository audit (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-audit-2026-10-14.md`) and dated numerical
 records retain earlier counts, failures and decisions. Their measurements remain
 historical evidence as current code and schedules advance.

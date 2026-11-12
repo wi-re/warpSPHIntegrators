@@ -76,9 +76,9 @@ dependencies. Historical editable metadata is 0.5.0; source/wheel are 0.6.1.
 
 Evidence: [source oracle](../../scripts/coefficients/wave16/oracle.json),
 [coefficient screen](../../scripts/coefficients/wave16/screen.json),
-[consumer measurements](evidence/expanded-rk-backend.json),
-[full CPU gate](evidence/expanded-rk-full.json),
-[installed wheel](evidence/expanded-rk-wheel.json).
+consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/expanded-rk-backend.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/expanded-rk-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/expanded-rk-wheel.json`).
 
 ```bash
 python scripts/coefficients/wave16/generate.py --check

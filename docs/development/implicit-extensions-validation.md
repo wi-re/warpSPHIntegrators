@@ -71,9 +71,9 @@ both cheaper and more accurate. The MEBDF2 result is a specific large-step dampi
 trade, not general superiority. CNLF2 uses 53 calls but leaves 0.367 decay error
 at h=0.1, compared with trapezoidal's 0.0173. Those persistent modes are expected.
 
-Consumer evidence: [actual driver measurements](evidence/implicit-extensions.json).
-Final gates: [full CPU report](evidence/implicit-extensions-full.json) and
-[installed wheel](evidence/implicit-extensions-wheel.json).
+Consumer evidence: actual driver measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/implicit-extensions.json`).
+Final gates: full CPU report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/implicit-extensions-full.json`) and
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/implicit-extensions-wheel.json`).
 
 ```bash
 julia --startup-file=no scripts/coefficients/wave10/implicit_extensions.jl /path/to/OrdinaryDiffEq/OnlvZ

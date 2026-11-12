@@ -128,7 +128,8 @@ if __name__=='__main__':
         cpu_model=next((line.split(':',1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')),'unknown'),
         cases=rows,qualification='Fixed grid and analytic reference; errors are maxima over saved samples. RHS entries include probes; GMRES counts are additional diagnostics, not additional direct RHS entries. Small CPU timings are not equal-accuracy speed rankings.',
         source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (Path(__file__).resolve(),ROOT/'examples/damped_oscillator.py')})
-    target=ROOT/'docs/development/evidence/readme-oscillator.json'
+    target=ROOT/'.tmp/evidence/readme-oscillator.json'
+    target.parent.mkdir(parents=True,exist_ok=True)
     target.write_text(json.dumps(report,indent=2)+'\n')
     update_readme(rows)
     print(json.dumps(report,indent=2))

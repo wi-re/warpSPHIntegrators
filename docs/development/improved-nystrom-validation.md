@@ -114,16 +114,16 @@ add six entries per step. IRKN4 has a useful force/accuracy tradeoff on this
 consumer; history ownership/checks make its cheap-RHS wall time slower than
 one-step Nyström/RK4. No equal-accuracy speed, SPH conservation or general
 performance claim follows from these measurements. The complete
-[consumer report](evidence/improved-nystrom-backend.json) retains every case and
+consumer report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/improved-nystrom-backend.json`) retains every case and
 implementation hashes.
 
 ## Gates
 
 Focused mechanics/history/switch suite: **181 passed**. Full CPU gate:
 **8,458 passed, 639 skipped, 157 warnings**, 318.58 seconds with eight workers
-and one numerical thread each. The [full report](evidence/improved-nystrom-full.json)
+and one numerical thread each. The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/improved-nystrom-full.json`)
 fingerprint matches the final runtime/tests/configuration. The
-[installed-wheel gate](evidence/improved-nystrom-wheel.json) passes outside the
+installed-wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/improved-nystrom-wheel.json`) passes outside the
 checkout, including IRKN continuation through the installed runner. All 53
 published Python blocks execute; 13 caller-defined sketches are labeled. Catalog
 and repository-link gates pass and Docusaurus builds successfully. GPU/device

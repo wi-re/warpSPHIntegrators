@@ -62,7 +62,7 @@ all **1,103** supported configurations: 46 ROCK2, 48 ROCK4, 11 SERK2 and
 998 RKMC2 counts. The table-driven families combine dense grids with every
 numerically recovered polynomial critical point, evaluated by the recurrence.
 RKMC2 is grid sampled. A coarse uniform grid alone missed the ROCK4 / 152
-interior band. The [screen report](evidence/orthogonal-stability.json) retains
+interior band. The screen report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/orthogonal-stability.json`) retains
 per-configuration bounds, maxima and sampling details. These float64 numerical
 gates are not exact-arithmetic proofs.
 
@@ -93,7 +93,7 @@ constant, slow, middle and Nyquist Fourier modes, so smoothing and every
 semi-discrete reference are known analytically. There are 39 CPU float64 cases
 at N=64/1024/4096, requested h=.01/.005, and T=.1. RK4 reduces h for stability;
 the other methods choose stages. First-use coefficient preparation is included.
-All cases finish. The [complete report](evidence/orthogonal-backend.json) includes
+All cases finish. The complete report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/orthogonal-backend.json`) includes
 work, timing, mean drift and extrema.
 
 At N=4096, requested h=.01, the package uses 30/48/40/61 stages for
@@ -115,10 +115,10 @@ performance claim follows from this normal linear consumer.
 Focused recurrence, previous stabilized drivers, switching and composition:
 **275 passed**. The full CPU gate reports
 **8,624 passed, 639 skipped, 157 warnings**, 341.91 seconds with eight workers
-and one numerical thread per worker. The [full report](evidence/orthogonal-full.json)
+and one numerical thread per worker. The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/orthogonal-full.json`)
 fingerprint matches the final runtime/tests/configuration. A fresh Julia execution
 reproduces all 120 step controls, 998 root pairs and five instability controls.
-The coefficient export check passes. The [installed wheel](evidence/orthogonal-wheel.json)
+The coefficient export check passes. The installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/orthogonal-wheel.json`)
 passes outside the checkout, including spectral-bound ROCK4. All 56 published
 Python blocks execute; 13 sketches remain labeled. Catalog and repository links
 pass, and Docusaurus builds successfully. Device/graph coverage remains limited

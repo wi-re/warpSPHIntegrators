@@ -81,7 +81,7 @@ The classical prototype follows [Chung & Hulbert (1993)](https://doi.org/10.1115
 and the independently documented [PETSc TSALPHA2 parameter/acceleration implementation](https://petsc.org/release/src/ts/impls/implicit/alpha/alpha2.c.html).
 PETSc's alpha parameters weight the new state; taking their complements gives
 the old-state convention here. The source hashes, findings and isolated-control
-qualification are retained in [the source audit](evidence/structural-source-audit.json).
+qualification are retained in the source audit (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/structural-source-audit.json`).
 This is not a full Julia solver comparison or an upstream issue submission.
 
 Any production driver must carry accepted acceleration through rejection,
@@ -117,7 +117,7 @@ cd docs
 npm run build
 ```
 
-Evidence: [demo measurements](evidence/structural-demo.json),
-[source audit](evidence/structural-source-audit.json),
-[full CPU gate](evidence/structural-full.json),
+Evidence: demo measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/structural-demo.json`),
+source audit (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/structural-source-audit.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/structural-full.json`),
 [gallery](../assets/structural-modes.png).

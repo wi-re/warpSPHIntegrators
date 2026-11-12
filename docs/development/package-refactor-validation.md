@@ -52,7 +52,7 @@ numerical functions** against pre-refactor local commit `7d12f0b`, including all
 sixteen factory step bodies, the generic RK engines/coefficients, corrected RKC
 recurrences and GMRES/FD/JVP/implicit adjoints. Imports/docstrings and only the
 outer function name are normalized. Numerical statements, constants, arguments,
-calls and control flow match exactly. [The report](evidence/package-numerical-ast.json)
+calls and control flow match exactly. The report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/package-numerical-ast.json`)
 is narrower than a whole-program proof; immutable binding, warnings, dispatch,
 imports and ownership are separately tested.
 
@@ -119,12 +119,12 @@ assuming a universal RHS/Krylov cost identity.
 
 - **8,785 passed, 639 skipped, 157 warnings**, eight workers and one numerical
   thread each; 334.388 seconds including orchestration. The recorded runtime/test
-  fingerprint matches the final source tree. [Full report](evidence/package-full.json).
+  fingerprint matches the final source tree. Full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/package-full.json`).
 - **Installed 0.7.0 wheel passes** outside the checkout with isolated Python:
   all modules/exports, exact source-module inventory, typing marker, 135 fixed
   tensor drivers, advanced state, adaptive sampling/events, portable restart,
   stiff bootstrap, preconditioning, splitting and generalized-alpha continuation.
-  [Wheel report](evidence/package-wheel.json). The editable development environment
+  Wheel report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/package-wheel.json`). The editable development environment
   still reports its old 0.5.0 distribution metadata; the wheel checks the actual
   new version. Building from a fresh staged source tree prevents stale flat
   modules in an old `build/lib` from entering the wheel.
@@ -140,7 +140,7 @@ assuming a universal RHS/Krylov cost identity.
 - The production documentation build passes; rendered landing, overview, quick
   start and migration pages are reviewed for readable examples, navigation,
   equations and tables.
-- [Consumer report](evidence/package-consumers.json): 56 Python files, 26 notebooks,
+- Consumer report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/package-consumers.json`): 56 Python files, 26 notebooks,
   30 distinct import bindings, eight actual module imports and three behavior
   checks. The two real downstream generic-DIRK comparisons pass; the independently
   reproduced pre-existing FD/JVP tolerance failure and unavailable CUDA checks

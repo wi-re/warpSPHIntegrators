@@ -85,5 +85,5 @@ npm run build
 The published ordinary-ODE example and tensor selection/split examples run
 verbatim. The strict Docusaurus build includes the new tensor/options routes and
 generated structural catalog columns. Raw logs remain in `.tmp/phase4`; compact
-reports are retained: [full CPU gate](evidence/phase4-full.json) and
-[installed wheel](evidence/phase4-wheel.json).
+reports are retained: full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase4-full.json`) and
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase4-wheel.json`).

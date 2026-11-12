@@ -75,7 +75,7 @@ cases with N=64/4096, fixed h=.125/.0625, and independent reaction rates:
 1–sqrt(10) on a nonlinear forced exp(-rate*t) trajectory, or 1–10000 on stiff
 linear decay. All cases finish successfully. Diagonal shifted preconditioning
 is supplied for DIRK and stage-block preconditioning for Radau. The complete
-[report](evidence/parallel-dirk-backend.json) keeps errors, actual RHS calls,
+report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/parallel-dirk-backend.json`) keeps errors, actual RHS calls,
 solver diagnostics, Krylov counts and wall times.
 
 At N=4096, nonlinear forcing and sixteen steps of size .0625:
@@ -100,9 +100,9 @@ cost gates in a future execution backend.
 Focused DIRK, parallel-DIRK, physical-composition and algorithm-switch suite:
 **474 passed** (302.55 seconds). The full CPU gate reports
 **8,477 passed, 639 skipped, 157 warnings**, 326.01 seconds with eight workers
-and one numerical thread per worker. The [full report](evidence/parallel-dirk-full.json)
+and one numerical thread per worker. The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/parallel-dirk-full.json`)
 fingerprint matches the final runtime/tests/configuration. The
-[installed wheel](evidence/parallel-dirk-wheel.json) passes outside the checkout,
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/parallel-dirk-wheel.json`) passes outside the checkout,
 including the new factory. All 54 published Python blocks execute; 13 sketches
 remain explicitly labeled. Catalog and repository checks pass (120 Markdown
 pages, three notebooks, 1,067 local links, 142 registered dispositions), and the

@@ -85,9 +85,9 @@ project imports and shared numerical dependencies. All 44 published Python
 blocks execute, with 13 labeled sketches. Catalog and production site build pass.
 Editable test metadata is historical 0.5.0; source/wheel versions are 0.6.1.
 
-Evidence: [consumer measurements](evidence/ndf-backend.json),
-[full CPU gate](evidence/ndf-backend-full.json),
-[installed wheel](evidence/ndf-backend-wheel.json).
+Evidence: consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/ndf-backend.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/ndf-backend-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/ndf-backend-wheel.json`).
 
 Reproduce with the warp Python environment:
 

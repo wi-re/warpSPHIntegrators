@@ -104,8 +104,8 @@ cd docs
 npm run build
 ```
 
-Evidence: [scale sweep](evidence/spatial-followup-scale.json),
-[full CPU gate](evidence/spatial-followup-full.json),
-[installed wheel](evidence/spatial-followup-wheel.json). Raw case solutions remain
+Evidence: scale sweep (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/spatial-followup-scale.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/spatial-followup-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/spatial-followup-wheel.json`). Raw case solutions remain
 under `.tmp/spatial-followup`; the report records solution checksums and direct
 reference agreement.

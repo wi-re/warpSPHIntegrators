@@ -106,7 +106,7 @@ cases at N=64/4096 and h=.125/.0625, with rates 1–sqrt(10) on a nonlinear
 forced exp(-rate*t) trajectory, or 1–10000 on stiff linear decay. Shifted
 diagonal preconditioning is supplied to every method. Actual RHS calls include
 JVP/time probes and endpoint refresh; per-solver diagnostics are separate.
-The [complete report](evidence/linearized-backend.json) records every case.
+The complete report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/linearized-backend.json`) records every case.
 
 At N=4096, nonlinear forcing and sixteen steps of size .0625:
 
@@ -129,10 +129,10 @@ SPH/native-Warp performance claims.
 Focused Rosenbrock, wrapper and physical-composition suite: **101 passed**.
 The full CPU gate reports **8,517 passed, 639 skipped, 157 warnings**, 318.83
 seconds with eight workers and one numerical thread per worker. The
-[full report](evidence/linearized-full.json) fingerprint matches the final runtime,
+full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/linearized-full.json`) fingerprint matches the final runtime,
 tests and configuration. A fresh Julia execution reproduces every tracked
 original/corrected source record. The coefficient export check passes. The
-[installed-wheel gate](evidence/linearized-wheel.json) passes outside the checkout,
+installed-wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/linearized-wheel.json`) passes outside the checkout,
 including adaptive corrected-time Rosenbrock32. All 55 published Python blocks
 execute, with 13 sketches labeled. Catalog and repository-link checks pass, and
 the Docusaurus production build succeeds. CPU results do not imply unavailable

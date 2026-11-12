@@ -4,7 +4,7 @@ Reconciled 23 October 2026 for cleanup Batch 2. The five specialist plans have
 completion, conditional-project or downstream dispositions below. Their old
 schedules are superseded by [the execution plan](../../REPOSITORY_PLAN.md).
 Removal and reference migration were subsequently completed in
-[Batch 3](repository-cleanup-batch3-2026-10-23.md); this record preserves why each
+Batch 3 (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch3-2026-10-23.md`); this record preserves why each
 remaining proposal is closed, deferred, excluded or assigned elsewhere.
 
 ## Implicit roadmap dispositions
@@ -49,7 +49,7 @@ controller is a completed review outcome, not an implemented method.
 | 15 Taylor | Order-3/4 total-JVP experiments remain prototypes; production/adaptive-order Taylor needs supported higher derivatives, controller/order gates and an equal-error cost case. |
 | 16 LowStorageRK | Completed all-60 screening: 54 qualified full-stage main maps and 19 estimates. Six main maps and one companion retain separate exclusions/deferrals. Native low-storage remains a no-grad tensor prototype until stage-aware finalization/AD and allocation benefit are qualified. |
 
-Additional declaration inventory is preserved in the [pinned Phase 8 inventory](evidence/phase8-source-inventory.json).
+Additional declaration inventory is preserved in the pinned Phase 8 inventory (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase8-source-inventory.json`).
 ABDF2/FBDF beyond the implemented bounded histories remain **deferred with source
 semantics awaiting verification**; inspect their actual controller/startup and
 problem class before assigning equivalence or implementation. The old plan's
@@ -141,7 +141,7 @@ outside the checkout. Validation results:
 
 - Focused documentation/repository/category checks: **21 passed**. Ten new cases
   specifically qualify nonregistered path/anchor validation.
-- [Full CPU gate](evidence/repository-cleanup-batch2-2026-10-23-full.json):
+- Full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/repository-cleanup-batch2-2026-10-23-full.json`):
   **8,807 passed, 639 skipped, 157 warnings**, 331.3 seconds including subprocess
   overhead, eight workers and one numerical thread each. The final runtime/test/
   configuration fingerprint matches the report. No numerical runtime changes or

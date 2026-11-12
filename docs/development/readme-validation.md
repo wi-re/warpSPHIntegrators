@@ -45,8 +45,8 @@ fingerprint still matches because this revision changes documentation,
 examples and generation/measurement tools, without changing the numerical drivers.
 No new full-suite run or wheel run was needed for this documentation revision.
 
-[Oscillator measurements](evidence/readme-oscillator.json),
-[latest backend gate](evidence/expanded-rk-full.json).
+Oscillator measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/readme-oscillator.json`),
+latest backend gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/expanded-rk-full.json`).
 
 ```bash
 python -m pip install -e '.[test,benchmark]'

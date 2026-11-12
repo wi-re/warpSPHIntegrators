@@ -131,6 +131,6 @@ cd docs
 npm run build
 ```
 
-Evidence: [toy measurements](evidence/phase7-splitting.json),
-[full CPU gate](evidence/phase7-full.json),
-[installed wheel](evidence/phase7-wheel.json).
+Evidence: toy measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase7-splitting.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase7-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase7-wheel.json`).

@@ -2,7 +2,7 @@
 
 Updated 3 November 2026. This is the sole current task list. The
 [completed-work index](docs/development/completed-work.md) owns completion and
-evidence links; the [survey and cleanup sequence](docs/development/repository-survey-2026-10-23.md)
+evidence links; the survey and cleanup sequence (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-survey-2026-10-23.md`)
 records the approved reconciliation scope. Historical schedules in specialist
 plans and numerical records are superseded by this queue.
 
@@ -29,16 +29,16 @@ in-memory continuation checks. Portable custom-state serialization remains an
 application contract; source/frontend commit coordination remains a release
 handoff with explicit boundaries in the integration status.
 
-The [Batch 3 retirement record](docs/development/repository-cleanup-batch3-2026-10-23.md)
+The Batch 3 retirement record (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch3-2026-10-23.md`)
 accounts for the removed plans, migrated references, direct migration map and
 read-only sibling audit. Numerical records, source qualifications and notes
 anchors are retained.
 
-The [final cleanup validation](docs/development/repository-cleanup-batch5-2026-10-23.md)
+The final cleanup validation (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`)
 reuses the passing full CPU gate with an unchanged runtime/test/configuration
 fingerprint: 8,812 passed and 639 skipped. Repository, example, catalog, browser,
 site and fresh isolated-wheel checks pass. Source, editable metadata and the
-qualified wheel agree on 0.7.0. The [Batch 4 record](docs/development/repository-cleanup-batch4-2026-10-23.md)
+qualified wheel agree on 0.7.0. The Batch 4 record (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch4-2026-10-23.md`)
 retains consumer/release qualification, license inclusion and local hosting-state
 classification. Cleanup made no numerical-driver changes.
 

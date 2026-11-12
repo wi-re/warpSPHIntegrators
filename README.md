@@ -441,7 +441,7 @@ calls. TR-BDF2 uses JVP actions with `tol=1e-12`, `newton_tol=1e-7`. This is a
 nonstiff problem, so it illustrates why an implicit method need not be economical
 when explicit steps are already stable. DP5 uses accepted FSAL reuse. A fixed-grid
 comparison demonstrates behavior; it is not an equal-error speed ranking.
-[Machine-readable results](docs/development/evidence/readme-oscillator.json) and
+Machine-readable results (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/readme-oscillator.json`) and
 [the generator](benchmarks/readme_gallery.py) preserve the settings and measurements.
 
 Other understood consumers exercise different reasons to choose a backend:
@@ -738,7 +738,7 @@ serialization. Dense output and event localization are method-dependent.
 
 Current gates include source/forced-time order checks, nonlinear geometric tests,
 parameter/state gradients, lifecycle ownership, adaptive rollback, portable
-restart and installed-wheel smoke tests. The [current CPU and wheel qualification](docs/development/repository-cleanup-batch5-2026-10-23.md)
+restart and installed-wheel smoke tests. The current CPU and wheel qualification (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`)
 records the suite counts, environment and tested scope. That evidence does not establish
 native Warp buffers, universal SPH conservation, or a preconditioner for every
 large operator.

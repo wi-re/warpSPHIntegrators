@@ -68,9 +68,9 @@ Python blocks execute, with 13 labeled sketches. Catalog, repository links and
 production site build pass. Editable metadata remains historical 0.5.0;
 source/wheel versions are 0.6.1.
 
-Evidence: [consumer measurements](evidence/function-map-backend.json),
-[full CPU gate](evidence/function-map-full.json),
-[installed wheel](evidence/function-map-wheel.json).
+Evidence: consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/function-map-backend.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/function-map-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/function-map-wheel.json`).
 
 Reproduce:
 

@@ -75,8 +75,8 @@ All **34** published runnable Python blocks execute; **13** caller-defined
 sketches remain labeled. Catalog generation, local Markdown/notebook paths and
 strict production site build pass. The full test gate verifies the unchanged CI
 category partition during collection. Raw logs are under `.tmp/phase5`; compact
-reports are retained: [full CPU gate](evidence/phase5-full.json) and
-[installed wheel](evidence/phase5-wheel.json).
+reports are retained: full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase5-full.json`) and
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase5-wheel.json`).
 
 Reproduction:
 

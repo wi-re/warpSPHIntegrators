@@ -12,7 +12,7 @@ coefficient/driver functions from local Git revision f6c0edf against the current
 shared state helpers. It compares them with the corrected registered methods.
 It requires that baseline revision locally; it does not reconstruct the complete
 historical Python/dependency environment. The
-[result](evidence/rkc-clock.json) keeps source hashes and all component errors.
+result (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/rkc-clock.json`) keeps source hashes and all component errors.
 
 For y'=t from zero to T=1, with five stages and 20/40/80 steps:
 
@@ -58,9 +58,9 @@ State gradients and existing source-polynomial/stability tests still pass.
 Focused RKC, previous/new stabilized backends and gradient suite: **505 passed**.
 The full CPU gate reports
 **8,655 passed, 639 skipped, 157 warnings**, 341.01 seconds with eight workers
-and one numerical thread per worker. The [full report](evidence/rkc-clock-full.json)
+and one numerical thread per worker. The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/rkc-clock-full.json`)
 fingerprint matches the final runtime/tests/configuration. The
-[installed-wheel gate](evidence/rkc-clock-wheel.json) includes the corrected
+installed-wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/rkc-clock-wheel.json`) includes the corrected
 registered RKC2 time-force path and passes outside the checkout. All 57 published
 Python blocks execute; 13 sketches remain labeled. Catalog and repository-link
 checks pass, and Docusaurus builds successfully. Hardware limits remain the

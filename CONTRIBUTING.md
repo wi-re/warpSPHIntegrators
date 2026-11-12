@@ -57,7 +57,7 @@ python scripts/validate_test_gate.py --mode shards --workers 2 --parallel-shards
   --compare-full .tmp/full/full.xml --output-dir .tmp/shards
 ```
 
-The [current validation record](docs/development/repository-cleanup-batch5-2026-10-23.md)
+The current validation record (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`)
 links the dated full CPU and installed-wheel reports, with commands, versions
 and scope. Retain the report fingerprint when reusing a gate. Timings are local
 measurements rather than promised CI durations; concurrent shards share host
@@ -174,3 +174,9 @@ validation command. Do not run it as a substitute for the checks above.
 ignored after durable oracles were promoted. `literature/` is a local source cache;
 keep citations and revisions tracked. `dist/`, caches and generated site output
 are disposable build artifacts, not coefficient provenance.
+
+Keep raw gate receipts, chronological worklogs and cleanup reports outside the
+source tree. Use `.tmp/` for new local output and the shared development workspace
+for retained evidence. Commit notebooks without execution outputs. Keep method
+provenance and independent numerical regressions, and test supported implementations
+instead of retaining a separate suite for each prototype milestone.

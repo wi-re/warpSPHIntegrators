@@ -97,7 +97,7 @@ npm run build
 ```
 
 Evidence: [pinned constructor/nonlinear oracle](../../scripts/coefficients/wave9/higher_stages.json),
-[spatial scale](evidence/higher-collocation-scale.json),
-[known accuracy/work](evidence/higher-collocation-accuracy.json),
-[full CPU gate](evidence/higher-collocation-full.json),
-[isolated installed wheel](evidence/higher-collocation-wheel.json).
+spatial scale (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/higher-collocation-scale.json`),
+known accuracy/work (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/higher-collocation-accuracy.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/higher-collocation-full.json`),
+isolated installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/higher-collocation-wheel.json`).

@@ -83,10 +83,10 @@ imports and shared numerical dependencies. All 47 published Python blocks execut
 with 13 labeled sketches. Catalog, repository links and production site build pass.
 Editable metadata remains historical 0.5.0; source/wheel versions are 0.6.1.
 
-Evidence: [primary source audit](evidence/algorithm-switch-source.json),
-[consumer measurements](evidence/algorithm-switch-backend.json),
-[full CPU gate](evidence/algorithm-switch-full.json),
-[installed wheel](evidence/algorithm-switch-wheel.json).
+Evidence: primary source audit (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/algorithm-switch-source.json`),
+consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/algorithm-switch-backend.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/algorithm-switch-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/algorithm-switch-wheel.json`).
 
 Reproduce:
 

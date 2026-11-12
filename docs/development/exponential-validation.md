@@ -55,7 +55,7 @@ proof for arbitrary nonnormal spectra. No GPU coverage is inferred.
 
 ## Understood consumer
 
-[Reaction–diffusion measurements](evidence/exponential-backend.json), produced by
+Reaction–diffusion measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backend.json`), produced by
 [the benchmark](../../benchmarks/exponential_backend.py), cover 36 CPU float64
 cases at 16/128/1,024 entries, including a nonlinear manufactured exp(-t)
 trajectory. At 1,024 entries and h=.1, ETDRK2/3/4 errors are
@@ -73,8 +73,8 @@ installed-wheel and documentation gates are recorded with the completed batch.
 
 The full local CPU gate passes **8,778 tests, 639 skipped, 157 warnings**
 in 329.77 seconds with eight workers and one numerical thread per worker.
-The [full report](evidence/exponential-backlog-full.json) fingerprint matches
-the runtime/tests/configuration. The [installed-wheel gate](evidence/exponential-backlog-wheel.json)
+The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backlog-full.json`) fingerprint matches
+the runtime/tests/configuration. The installed-wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backlog-wheel.json`)
 passes all modules and adds exponential/Taylor smokes outside the checkout.
 All 58 published runnable blocks execute; 13 sketches remain labeled.
 Catalog generation, repository links/anchors and the production site build pass.

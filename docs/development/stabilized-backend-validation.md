@@ -60,9 +60,9 @@ from 4.21e-5 to 4.17e-9. The first-order RKG1 errors fall from 4.35e-3 to 4.30e-
 consistent with local O(h²) control and first-order global convergence. No claim
 equates requested local tolerance with global error.
 
-Consumer evidence: [scale, accuracy and adaptive measurements](evidence/stabilized-backend.json).
-Final gates: [full CPU report](evidence/stabilized-backend-full.json) and
-[installed wheel](evidence/stabilized-backend-wheel.json).
+Consumer evidence: scale, accuracy and adaptive measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/stabilized-backend.json`).
+Final gates: full CPU report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/stabilized-backend-full.json`) and
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/stabilized-backend-wheel.json`).
 
 ```bash
 julia --startup-file=no scripts/coefficients/wave11/stabilized.jl /path/to/OrdinaryDiffEq/OnlvZ

@@ -15,7 +15,7 @@ schedule.
 | [Splitting design](../development/operator-splitting-design.md) | Closure, order, geometry, compatible-energy work and application requirements. |
 | [WCSPH/JFNK handoff](../research/downstream/wcsph-jfnk-design.md) | Acoustic derivatives, periodic-run acceptance and downstream boundary/surface ownership. |
 | [Completed work](../development/completed-work.md) | Milestones and numerical evidence. |
-| [Migration map](../development/migration-map.json) | Historical filenames mapped directly to retained files/sections. |
+| Migration map (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/migration-map.json`) | Historical filenames mapped directly to retained files/sections. |
 
 Implementation and primary-source verification remain separate facts. The method
 ledger stays at its existing paths for tooling consumers; dated measurements and

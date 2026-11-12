@@ -14,8 +14,8 @@ downstream code and performance have not been reverified in this migration.
   periodic-run, boundary and surface contracts; no independent package schedule.
 
 The old package plan entry points were removed after the
-[reference migration](../../development/repository-cleanup-batch3-2026-10-23.md).
-The [migration map](../../development/migration-map.json) resolves historical
+reference migration (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch3-2026-10-23.md`).
+The migration map (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/migration-map.json`) resolves historical
 filenames; dated experiment results and their numbered sections remain intact.
 
 Full pressure-force JVP, mDBC and free-surface work belongs in its owning

@@ -154,8 +154,8 @@ npm run build
 ```
 
 Evidence: [Julia oracle](../../scripts/coefficients/wave9/oracle.json),
-[accuracy/work](evidence/phase8-firk-accuracy.json),
-[registered spatial scale gate](evidence/phase8-wave9-scale.json),
-[source inventory](evidence/phase8-source-inventory.json),
-[full CPU gate](evidence/phase8-wave9-full.json),
-[installed wheel](evidence/phase8-wave9-wheel.json).
+accuracy/work (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase8-firk-accuracy.json`),
+registered spatial scale gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase8-wave9-scale.json`),
+source inventory (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase8-source-inventory.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase8-wave9-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/phase8-wave9-wheel.json`).

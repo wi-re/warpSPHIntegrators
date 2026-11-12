@@ -76,9 +76,9 @@ Python blocks execute, with 13 labeled sketches. Catalog, repository links and
 production site build pass. Editable test metadata remains historical 0.5.0;
 source/wheel versions are 0.6.1.
 
-Evidence: [consumer measurements](evidence/adaptive-ndf-backend.json),
-[full CPU gate](evidence/adaptive-ndf-full.json),
-[installed wheel](evidence/adaptive-ndf-wheel.json).
+Evidence: consumer measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/adaptive-ndf-backend.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/adaptive-ndf-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/adaptive-ndf-wheel.json`).
 
 Reproduce:
 

@@ -111,6 +111,6 @@ npm run build
 ```
 
 Evidence: [pinned coefficient oracle](../../scripts/coefficients/wave10/variable_adams.json),
-[known vector/adaptive consumers](evidence/variable-adams.json),
-[full CPU gate](evidence/variable-adams-full.json),
-[installed wheel](evidence/variable-adams-wheel.json).
+known vector/adaptive consumers (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/variable-adams.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/variable-adams-full.json`),
+installed wheel (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/variable-adams-wheel.json`).

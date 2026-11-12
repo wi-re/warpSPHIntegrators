@@ -114,6 +114,6 @@ The benchmark records float64 CPU execution with one numerical thread. The wheel
 gate installs the project outside the checkout and checks factory continuation
 in addition to all modules/exports and the existing numerical consumers.
 
-Evidence: [consumer/work measurements](evidence/generalized-alpha.json),
-[full CPU gate](evidence/generalized-alpha-full.json),
-[installed wheel gate](evidence/generalized-alpha-wheel.json).
+Evidence: consumer/work measurements (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/generalized-alpha.json`),
+full CPU gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/generalized-alpha-full.json`),
+installed wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/generalized-alpha-wheel.json`).

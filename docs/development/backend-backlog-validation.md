@@ -72,7 +72,7 @@ An upstream correction or separately derived recurrence needs a fresh full gate.
 
 ## Cost and allocation evidence
 
-[Twenty-two experiments](evidence/backend-experiments.json) come from
+Twenty-two experiments (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/backend-experiments.json`) come from
 [the reproducible benchmark](../../benchmarks/backend_experiments.py). At 1,024
 entries over sixteen steps Taylor3/4 use 96/160 RHS invocations and take
 .036/.144 seconds, with errors 4.13e-6/5.18e-8. Nested-JVP cost does not establish
@@ -99,8 +99,8 @@ are complete implementations.
 
 The full local CPU gate passes **8,778 tests, 639 skipped, 157 warnings**
 in 329.77 seconds with eight workers and one numerical thread per worker.
-The [full report](evidence/exponential-backlog-full.json) fingerprint matches
-the runtime/tests/configuration. The [installed-wheel gate](evidence/exponential-backlog-wheel.json)
+The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backlog-full.json`) fingerprint matches
+the runtime/tests/configuration. The installed-wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backlog-wheel.json`)
 passes all modules and adds exponential/Taylor smokes outside the checkout.
 All 58 published runnable blocks execute; 13 sketches remain labeled.
 Catalog generation, repository links/anchors and the production site build pass.
