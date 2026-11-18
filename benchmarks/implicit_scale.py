@@ -1,12 +1,12 @@
-"""Reproducible Phase 6 solver gate; each configuration runs in a fresh process.
+"""Registered collocation solver scale gate with one fresh process per configuration.
 
 Run python benchmarks/implicit_scale.py --output-dir .tmp/phase6/scale
 Defaults compare 2/3-stage Gauss/Radau and SDIRK2 on nonlinear reaction and
 mesh-refined reaction-diffusion. CPU float64, one Torch thread, fixed dt.
-The predeclared registration gate requires every stage-block s=3 step to meet
+The scale gate requires every stage-block s=3 step to meet
 its tolerance, <=120 Krylov iterations/step, <=3x matching s=2 median work and
-time, and <=256 MiB additional peak process RSS through N=1024. Failure keeps
-wave 9 gated. Peak RSS includes Torch/native memory, not only Python allocations.
+time, and <=256 MiB additional peak process RSS through N=1024.
+Peak RSS includes Torch and native allocations.
 """
 import argparse
 import hashlib
@@ -25,7 +25,6 @@ import torch
 from warpSPHIntegrators import TensorState, tensor_rhs, get_scheme
 from warpSPHIntegrators.solvers import stage_block_preconditioner
 from warpSPHIntegrators.state import flatten_integrated
-from collocation_prototypes import prototype_scheme
 
 
 def problem(n,kind):
@@ -47,7 +46,7 @@ def case(args):
     initial,rhs,diagonal=problem(args.n,args.problem)
     names={'gauss2':'Gauss-Legendre 2','radau2':'Radau IIA s=2','sdirk2':'SDIRK2',
            'gauss3':'Gauss-Legendre 3','radau3':'Radau IIA s=3'}
-    scheme=prototype_scheme(args.scheme) if args.scheme.endswith('3') and not getattr(args,'registered',False) else get_scheme(names[args.scheme])
+    scheme=get_scheme(names[args.scheme])
     stages=3 if args.scheme.endswith('3') else 2
     opts=dict(matvec='jvp',tol=1e-10,newton_tol=1e-6,gmres_maxiter=120,gmres_restart=30,max_iterations=6)
     if args.mode=='block':
@@ -115,13 +114,15 @@ def main():
     parser.add_argument('--repeats',type=int,default=2)
     parser.add_argument('--dt',type=float,default=.05)
     parser.add_argument('--spatial',action='store_true',help='Compare sparse LU/ILU and shifted spatial solves')
-    parser.add_argument('--registered',action='store_true',help='Measure the actual registered s=3 drivers, including companion work')
+    parser.add_argument('--registered',action='store_true',help=argparse.SUPPRESS)
     parser.add_argument('--selected-only',action='store_true',help='Spatial gate: direct LU reference and preferred shifted ILU only')
     parser.add_argument('--case',action='store_true')
     parser.add_argument('--scheme',default='radau3');parser.add_argument('--problem',default='reaction')
     parser.add_argument('--mode',default='block');parser.add_argument('--n',type=int,default=64)
     parser.add_argument('--warm',action='store_true')
     args=parser.parse_args()
+    if args.registered:
+        print('--registered is deprecated. The scale gate now always uses registered drivers.', file=sys.stderr)
     if any(n<2 for n in args.sizes) or args.steps<1 or args.repeats<1 or not math.isfinite(args.dt) or args.dt<=0:
         parser.error('positive dt/step/repeat controls and sizes >=2 required')
     if args.case:
@@ -145,7 +146,6 @@ def main():
                     '--problem',kind,'--mode',mode,'--n',str(n),'--dt',str(args.dt),
                     '--steps',str(args.steps),'--repeats',str(args.repeats)]
                 if warm:command.append('--warm')
-                if args.registered:command.append('--registered')
                 process=subprocess.run(command,env=env,text=True,capture_output=True)
                 if process.returncode:
                     raise RuntimeError(process.stderr)
@@ -183,15 +183,15 @@ def main():
     report=dict(python=sys.version,torch=torch.__version__,platform=platform.platform(),
         cpu_model=next(line.split(':',1)[1].strip() for line in Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('model name')),
         measurement_git_head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-        source_state='Phase 8 registered driver gate' if args.registered else ('spatial follow-up working tree' if args.spatial else 'Phase 6 working tree, before implementation commits'),
-        registered=args.registered,selected_only=args.selected_only,device='cpu',dtype='float64',threads=1,
+        source_state='registered drivers',registered=True,selected_only=args.selected_only,
+        device='cpu',dtype='float64',threads=1,
         sizes=args.sizes,dt=args.dt,steps=args.steps,repeats=args.repeats,
         memory_definition='fresh-process ru_maxrss, baseline after native thread-pool initialization; additional peak includes first-use AD/library allocation',
         definition='all selected cold s=3 cases: zero tolerance failures, <=120 Krylov iterations per step, '
         '<=3x corresponding s=2 time and RHS work, <=256 MiB additional peak RSS, through N>=1024',
         selected_mode=selected_mode,passed_by_mode=passed_by_mode,passed=passed,gate=gate,results=results)
     (args.output_dir/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-    print(f'Wave 9 scale gate passed: {passed}')
+    print(f'Collocation scale gate passed: {passed}')
 
 
 if __name__=='__main__':main()

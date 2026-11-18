@@ -42,7 +42,7 @@ maximum error 4.80e-6 with 790 actual RHS calls. Radau IIA with two stages gave
 1.34e-5 with 422 calls; the six-stage ESDIRK4 method gave 1.75e-7 with 880 calls.
 These are fixed-step comparisons, not equal-error speed rankings. They support
 PDIRK as another four-stage L-stable option rather than a new default. See
-[source and numerical validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/parallel-dirk-validation.md).
+[the PDIRK44 source fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave12/pdirk.json).
 
 All 37 fixed records are in `dirk.getDIRKTableau`, covered by convergence, tableau consistency, reuse,
 stability, adaptive and gradient tests (see the numerical record).
@@ -55,7 +55,7 @@ It needs three nonlinear solves and no step history. Its second stage evaluates
 at t+2h, beyond the accepted endpoint. Order two, stiffly accurate and L-stable:
 `R(z)=(1-2*z+z*z/2)/(1-z)**3`. There is no embedded estimate and no SSP guarantee.
 The pinned-source nonlinear step and known-consumer evidence are in
-[the backend record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/implicit-extensions-validation.md).
+[the backend record](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_implicit_extensions.py).
 
 ### Backward Euler (`backwardEuler`)
 
@@ -229,12 +229,16 @@ ARS222 and ARS232 have identical stored implicit tableaus in this catalog;
 their public identifiers are preserved. SDIRK22 is omitted because the
 inspected upstream constructor is a trapezoidal stub.
 
+### Source qualifications
+
 Five upstream stored node vectors disagree with their row sums (Kvaerno3/4/5,
 ESDIRK5(4)7L[2]SA2, SSPSDIRK2). This library uses row-sum nodes; it therefore
 intentionally differs from that upstream execution on time-dependent RHSs.
 Cash4 starts at approximately 0.4359; its later -0.7 node is outside the
 step interval. Rounded main weights of Cash4 and SFSDIRK5/7/8 have their
-last entry adjusted to sum exactly to one.
+last entry adjusted to sum exactly to one. Where the source stores error
+weights `btilde`, the embedded solution uses `b - btilde`.
+[Independent tableau checks](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave8/exact_values.py)
 
 All 17 new embedded pairs feed the caller-driven adaptive helpers. On
 nonlinear problems, solve accuracy can dominate the truncation error of the
@@ -289,5 +293,3 @@ The verdicts are pinned per scheme in `tests/test_tvd.py`.
 **Tests:** `tests/test_dirk.py` (order conditions, stability functions, the
 reuse rule), `tests/test_stiff.py` (stiff damping), `tests/test_embedded.py`
 (embedded-pair rates), `tests/test_tvd.py` (the TVD row above).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

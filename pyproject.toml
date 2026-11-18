@@ -23,7 +23,6 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
 ]
 dependencies = [
@@ -31,11 +30,12 @@ dependencies = [
 ]
 # The CI matrix is the supported floor: 3.11-3.13 (see .github/workflows/tests.yml).
 requires-python = ">=3.11"
-license = {file = "license.md"}
+license = "Apache-2.0"
+license-files = ["license.md"]
 
 [project.optional-dependencies]
 test = ["pytest", "pytest-xdist", "scipy"]
-dev = ["pytest", "pytest-xdist", "scipy", "build", "wheel", "setuptools>=61.0", "twine"]
+dev = ["pytest", "pytest-xdist", "scipy", "build", "wheel", "setuptools>=77.0.0", "twine"]
 examples = ["matplotlib", "tqdm", "jupyter", "ipympl"]
 benchmark = ["matplotlib", "scipy"]
 
@@ -45,11 +45,8 @@ Documentation = "https://fluids.dev/warpSPHIntegrators/"
 Issues = "https://github.com/wi-re/warpSPHIntegrators"
 
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
-
-[tool.setuptools]
-license-files = ["license.md"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

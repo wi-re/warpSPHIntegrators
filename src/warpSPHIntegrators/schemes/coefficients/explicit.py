@@ -286,7 +286,7 @@ def getButcherTableau(scheme, alpha = 1/2, beta = 2/3):
     # Screened before registration: all three are algebraically DISTINCT one-step
     # maps from SSPRK53 (different stages and final b-row; one-step-map diff
     # O(dt^4) ~ 1.5e-4..4.6e-3 per unit dt^4, not ~1e-16), so they are their own
-    # methods, not storage rearrangements of it (docs/research/integrators/notes-3-25.md). ODE's storage
+    # methods, not storage rearrangements of it (historical NOTES §3.25). ODE's storage
     # saving (1-2 temporaries) does not apply to this driver, which builds each
     # stage state fresh from the a-row. Coefficients transcribed from
     # OrdinaryDiffEq v7.8.1 (ssprk_caches.jl alphas/betas,
@@ -559,7 +559,7 @@ def getButcherTableau(scheme, alpha = 1/2, beta = 2/3):
     # (docs/development/plan-reconciliation-2026-10-23.md, 2026-10-13): Dormand-Prince 8 and the
     # Feagin 10/12/14 methods. Coefficients from ODE v7.8.1's caches,
     # cross-checked one step for bit-for-bit agreement with the real ODE
-    # solvers (docs/research/integrators/notes-3-27.md). Row sums == c.
+    # solvers (historical NOTES §3.27). Row sums == c.
     elif scheme == 'DP8':
         # Dormand-Prince 8th order, 12 stages (ODE's HighOrderRK DP8). Not FSAL: ODE
         # recomputes f fresh each step (the last-row a's != b). ODE's error estimate is a dual

@@ -27,20 +27,22 @@ import xml.etree.ElementTree as ET
 import numpy
 import pytest
 import torch
+import warpSPHIntegrators as integrators
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def gate_fingerprint():
-    """Identify tested code/config, including new files absent from git diff."""
+def gate_fingerprint(root=ROOT):
+    """Hash checkout files, including fixtures and new, unignored inputs."""
     digest = hashlib.sha256()
-    paths = [ROOT / 'pyproject.toml', ROOT / '.github/test-shards.json',
-             ROOT / '.github/workflows/tests.yml', Path(__file__).resolve()]
-    paths += list((ROOT / 'src').rglob('*.py')) + list((ROOT / 'tests').rglob('*.py'))
-    for path in sorted(paths):
-        digest.update(str(path.relative_to(ROOT)).encode() + b'\0')
-        digest.update(path.read_bytes() + b'\0')
+    candidates = subprocess.check_output(
+        ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root)
+    for name in sorted(set(candidates.split(b'\0')) - {b''}):
+        path = root / os.fsdecode(name)
+        if path.is_file():
+            digest.update(name + b'\0')
+            digest.update(path.read_bytes() + b'\0')
     return digest.hexdigest()
 
 
@@ -52,6 +54,7 @@ def case_counts(path):
 def run_gate(label, expression, workers, output_dir, env):
     log_path = output_dir / f'{label}.txt'
     xml_path = output_dir / f'{label}.xml'
+    xml_path.unlink(missing_ok=True)
     command = [sys.executable, '-m', 'pytest', '-q', '-n', str(workers), '--dist=worksteal',
                '--durations=20', f'--junitxml={xml_path}']
     if expression is not None:
@@ -64,8 +67,15 @@ def run_gate(label, expression, workers, output_dir, env):
     record = {'label': label, 'expression': expression, 'command': command,
               'seconds': round(elapsed, 3), 'exit_code': process.returncode,
               'log': str(log_path), 'failures': []}
-    if xml_path.exists():
+    try:
         suites = ET.parse(xml_path).getroot().findall('testsuite')
+        if not any(suite.findall('testcase') for suite in suites):
+            raise ValueError('JUnit report contains no test cases')
+    except (OSError, ET.ParseError, ValueError) as error:
+        record['report_error'] = str(error)
+        print(f'{label}: cannot validate fresh JUnit output: {error}', file=sys.stderr, flush=True)
+    else:
+        record['junit'] = str(xml_path)
         for key in ('tests', 'failures', 'errors', 'skipped'):
             record[f'{key}_count'] = sum(int(suite.get(key, 0)) for suite in suites)
         for suite in suites:
@@ -87,6 +97,18 @@ def main():
     args = parser.parse_args()
     if args.workers < 1 or args.parallel_shards < 1:
         parser.error('worker and shard counts must be positive')
+    if args.compare_full is not None:
+        if args.mode == 'full':
+            parser.error('--compare-full requires --mode shards or all')
+        try:
+            expected_cases = case_counts(args.compare_full)
+            if not expected_cases:
+                raise ValueError('JUnit report contains no test cases')
+        except (OSError, ET.ParseError, ValueError) as error:
+            parser.error(f'invalid --compare-full report: {error}')
+    origin = Path(integrators.__file__).resolve()
+    if not origin.is_relative_to(ROOT / 'src' / 'warpSPHIntegrators'):
+        parser.error(f'the CPU gate must import the checkout package, found {origin}')
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
@@ -95,17 +117,22 @@ def main():
         env[name] = '1'
     # The merge gate exercises CPU precision even on hosts with a GPU installed.
     env['CUDA_VISIBLE_DEVICES'] = ''
+    env.pop('PYTEST_ADDOPTS', None)
     report = {
         'started_utc': datetime.now(timezone.utc).isoformat(),
         'python': sys.version, 'torch': torch.__version__, 'numpy': numpy.__version__,
         'pytest': pytest.__version__, 'device': 'cpu', 'platform': platform.platform(),
-        'package': version('warpSPHIntegrators'),
+        'package': integrators.__version__,
+        'package_origin': str(origin),
+        'distribution_metadata_version': version('warpSPHIntegrators'),
         'git_head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
                                              text=True).strip(),
         'gate_sha256': gate_fingerprint(),
         'workers_per_run': args.workers, 'parallel_shards': args.parallel_shards,
         'numerical_threads_per_worker': 1, 'runs': [],
     }
+    path = output_dir / 'report.json'
+    path.write_text(json.dumps(dict(report, status='running'), indent=2) + '\n')
     start = time.perf_counter()
     if args.mode in ('full', 'all'):
         report['runs'].append(run_gate('full', None, args.workers, output_dir, env))
@@ -116,27 +143,30 @@ def main():
                                    args.workers, output_dir, env)
                        for i, expression in enumerate(shards)]
             report['runs'].extend(future.result() for future in futures)
-        full_path = args.compare_full
-        if full_path is None and args.mode == 'all':
-            full_path = output_dir / 'full.xml'
-        if full_path is not None:
+        if args.compare_full is not None or args.mode == 'all':
             actual = Counter()
-            for i in range(len(shards)):
-                xml_path = output_dir / f'shard-{i+1}.xml'
-                if xml_path.exists():
-                    actual.update(case_counts(xml_path))
-            expected = case_counts(full_path)
-            report['partition_complete'] = actual == expected and all(
+            shard_runs = [run for run in report['runs'] if run['expression'] is not None]
+            for run in shard_runs:
+                if 'junit' in run:
+                    actual.update(case_counts(run['junit']))
+            if args.compare_full is None:
+                full_run = report['runs'][0]
+                expected_cases = case_counts(full_run['junit']) if 'junit' in full_run else None
+            report['partition_complete'] = bool(expected_cases) and actual == expected_cases and all(
                 count == 1 for count in actual.values())
             report['partition_case_count'] = len(actual)
             print(f'Shard partition complete: {report["partition_complete"]} '
                   f'({len(actual)} cases)', flush=True)
     report['seconds'] = round(time.perf_counter() - start, 3)
-    path = output_dir / 'report.json'
+    report['inputs_unchanged'] = gate_fingerprint() == report['gate_sha256']
+    if not report['inputs_unchanged']:
+        print('Checkout files changed during validation.', file=sys.stderr, flush=True)
+    failed = (any(run['exit_code'] != 0 or 'report_error' in run for run in report['runs'])
+              or report.get('partition_complete') is False or not report['inputs_unchanged'])
+    report['status'] = 'failed' if failed else 'passed'
     path.write_text(json.dumps(report, indent=2) + '\n')
     print(f'Report: {path}', flush=True)
-    return int(any(run['exit_code'] != 0 for run in report['runs'])
-               or report.get('partition_complete') is False)
+    return int(failed)
 
 
 if __name__ == '__main__':

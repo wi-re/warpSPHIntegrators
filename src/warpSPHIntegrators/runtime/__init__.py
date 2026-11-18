@@ -1,5 +1,5 @@
 """Run control, events and portable restart."""
-from importlib import import_module as _import_module
+from warpSPHIntegrators._exports import lazy_exports as _lazy_exports
 
 _EXPORTS = {'solve': ('warpSPHIntegrators.runtime.run', 'solve'),
  'Continuation': ('warpSPHIntegrators.runtime.run', 'Continuation'),
@@ -20,11 +20,4 @@ _EXPORTS = {'solve': ('warpSPHIntegrators.runtime.run', 'solve'),
  'StepStatus': ('warpSPHIntegrators.state.ownership', 'StepStatus')}
 __all__ = list(_EXPORTS)
 
-def __getattr__(name):
-    if name not in _EXPORTS:raise AttributeError(name)
-    module,attribute=_EXPORTS[name]
-    value=getattr(_import_module(module),attribute)
-    globals()[name]=value
-    return value
-
-def __dir__():return sorted(set(globals()) | set(__all__))
+__getattr__, __dir__ = _lazy_exports(globals(), _EXPORTS)

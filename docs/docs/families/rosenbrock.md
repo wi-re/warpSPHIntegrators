@@ -59,7 +59,7 @@ linear decay, ESDIRK4 was faster. Rosenbrock32 amplified the fastest stiff modes
 to about 1,445 despite converged stage solves: successful linear algebra alone
 does not establish numerical stability. W6S4OS also slightly amplifies purely
 oscillatory modes; it is not an A/L-stable replacement for Rosenbrock23.
-See [source, gradient and consumer validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/linearized-validation.md).
+See [the original and corrected Rosenbrock source controls](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave11/rosenbrock.json).
 
 ## ROS3P
 

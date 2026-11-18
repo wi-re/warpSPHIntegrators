@@ -4,8 +4,8 @@ Reconciled 23 October 2026 from the August–September design and experiments.
 The library supplies JFNK, implicit differentiation and the relevant stiff
 families. Open acoustic integration, boundary and surface work belongs to
 warpSPH/warpSPHCore and requires a fresh status check there before scheduling.
-The [dated experiment ladder](wcsph-jfnk-2026-08-24-to-09-04.md) preserves A/B and
-E1–E1.10 results; [the library queue](../../../REPOSITORY_PLAN.md) owns only package
+The [dated experiment ladder](https://github.com/wi-re/warpSPHIntegrators/blob/33df9b9418fdf2a9baf50ff4203d32f60bd971a1/docs/research/downstream/wcsph-jfnk-2026-08-24-to-09-04.md) preserves A/B and
+E1–E1.10 results; [the library queue](../../REPOSITORY_PLAN.md) owns only package
 work. Historical downstream paths below are investigation pointers.
 
 ## Ownership and motivation
@@ -75,9 +75,9 @@ hundreds of times greater step cost need not improve total work.
 
 The historical wave test compared hand-eliminated CG with generic DIRK/JFNK
 FD and JVP paths. Preserve that independent reference and the current frontend
-physics suite. The [0.7 migration record](../../development/package-refactor-validation.md)
-already identifies a separate pre-existing FD/JVP tolerance failure and unavailable
-CUDA checks; do not relabel them as successful acoustic integration evidence.
+physics suite. The 0.7 migration checks recorded a pre-existing FD/JVP
+tolerance failure and were limited to CPU.
+[Historical consumer checks](https://github.com/wi-re/warpSPHIntegrators/blob/33df9b9418fdf2a9baf50ff4203d32f60bd971a1/docs/development/package-refactor-validation.md#supported-consumers)
 
 ## Boundaries and free surface
 
@@ -94,7 +94,7 @@ Free-surface integration additionally needs detection schemes, normals, dilation
 and active surface branches. Inspect existing surface gradcheck tools before
 inventing a new derivative path. A fixed-topology/action policy inside Newton
 must still be consistent with boundary/surface updates between accepted steps.
-The [E2/E3 historical scoping](wcsph-jfnk-2026-08-24-to-09-04.md#e2--mdbc-bounded-domain--scoped-not-started)
+The [E2/E3 historical scoping](https://github.com/wi-re/warpSPHIntegrators/blob/33df9b9418fdf2a9baf50ff4203d32f60bd971a1/docs/research/downstream/wcsph-jfnk-2026-08-24-to-09-04.md#e2--mdbc-bounded-domain--scoped-not-started)
 retains operator names, configuration and geometry details. These are distinct
 projects, not automatic extensions of the periodic acoustic core.
 

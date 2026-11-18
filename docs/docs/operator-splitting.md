@@ -143,5 +143,5 @@ The known oscillator and PDE examples qualify the composition behavior without
 requiring a new physics model. Entropy/compatible-energy SPH and large sparse
 exponential flows still need application-specific checks. Nyström and the other
 one-step configurations fit only where their state, force and quadrature
-contracts match the physical subflow. The [validation record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/phase7-foundation-validation.md)
-keeps the measurements and application limits.
+contracts match the physical subflow.
+[Splitting regression tests](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_operator_splitting.py)

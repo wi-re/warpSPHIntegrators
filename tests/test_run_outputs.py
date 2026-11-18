@@ -1,4 +1,5 @@
 """Sampling, continuous event localization and resumable run contracts."""
+from io import BytesIO
 import math
 import pytest
 import torch
@@ -115,3 +116,29 @@ def test_portable_checkpoint_requires_tensor_contract(tmp_path):
     r=solve('RK4',p.initial(),.1,p.rhs,dt=.1)
     with pytest.raises(TypeError,match='plain TensorState'):
         save_checkpoint(r.checkpoint,tmp_path/'unsupported.pt')
+
+
+def test_interrupted_checkpoint_write_preserves_previous_file(tmp_path, monkeypatch):
+    rhs = tensor_rhs(lambda t, y: -y)
+    checkpoint = solve('RK4', state(), .1, rhs, dt=.1).checkpoint
+    path = tmp_path / 'run.pt'
+    save_checkpoint(checkpoint, path)
+
+    def interrupted_save(payload, destination):
+        destination.write(b'incomplete checkpoint data')
+        raise OSError('disk write failed')
+
+    monkeypatch.setattr(torch, 'save', interrupted_save)
+    with pytest.raises(OSError, match='disk write failed'):
+        save_checkpoint(checkpoint, path)
+    assert torch.equal(load_checkpoint(path).state.y, checkpoint.state.y)
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_checkpoint_round_trips_through_a_binary_stream():
+    checkpoint = solve('RK4', state(), .1, tensor_rhs(lambda t, y: -y),
+                       dt=.1).checkpoint
+    stream = BytesIO()
+    save_checkpoint(checkpoint, stream)
+    stream.seek(0)
+    assert torch.equal(load_checkpoint(stream).state.y, checkpoint.state.y)

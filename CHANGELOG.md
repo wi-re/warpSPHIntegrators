@@ -2,9 +2,14 @@
 
 All notable changes to `warpSPHIntegrators` are documented here. History before
 0.6.0 lives in the git log; the per-phase measurement record lives in
-[numerical notes](docs/research/integrators/notes-index.md).
+[numerical notes](docs/development/numerical-qualifications.md).
 
 ## [Unreleased]
+
+- The collocation scale benchmark now uses the registered methods by default.
+  The `--registered` flag is deprecated and the prototype remains available in Git history.
+- Run `python scripts/validate_doc_examples.py` to check published examples, including
+  the README. The redundant `validate_readme_examples.py` entry point was removed.
 
 ## [0.7.1] - 2026-11-03
 

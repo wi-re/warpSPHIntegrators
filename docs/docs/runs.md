@@ -179,8 +179,9 @@ restart data. In-memory checkpoints retain gradients; use
 
 `save_checkpoint(checkpoint, path)` and `load_checkpoint(path, map_location=...)`
 provide a versioned tensor-only file format. They support plain `TensorState`,
-tensor updates, histories and empty auxiliary tuples/lists. Save detaches tensors;
-load uses PyTorch's weights-only deserializer. Files do not serialize functions,
+tensor updates, histories and empty auxiliary tuples/lists. Saving detaches
+tensors and replaces a filesystem checkpoint only after serialization succeeds.
+Loading uses PyTorch's weights-only deserializer. Files do not serialize functions,
 solvers, custom systems or external resources. Full SPH systems use in-memory
 checkpoints or application-specific serialization. A checkpoint at a terminal
 event can be resumed; decide which events to install for the resumed invocation.

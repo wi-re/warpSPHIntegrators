@@ -2,20 +2,12 @@
 
 from typing import Optional
 
-from warpSPHIntegrators.state.fields import get_reference_state, integrated_field_names, state_difference, state_norm
+from warpSPHIntegrators.state.fields import _copy_integrated, state_difference, state_norm
 from warpSPHIntegrators.solvers.krylov import JFNKSolver
 from warpSPHIntegrators.adapters.rhs import resolve
 from warpSPHIntegrators.solvers.nonlinear import record_solve_diagnostics, NonlinearSolver
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 from warpSPHIntegrators.state.lifecycle import finalizeSystem, initializeSystem, reject_prior_step, updateStateEuler, updateStep
-
-
-def _copy_integrated(destination, source):
-    destination_ref = get_reference_state(destination)
-    source_ref = get_reference_state(source)
-    for field_name in integrated_field_names(source):
-        setattr(destination_ref, field_name, getattr(source_ref, field_name))
-    return destination
 
 
 def IMEXEuler(initial_state, dt, f, *args, solver: Optional[NonlinearSolver] = None, **kwargs):

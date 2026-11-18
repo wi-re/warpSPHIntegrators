@@ -1,4 +1,4 @@
-"""TVD / SSP classification of the registered schemes (docs/research/integrators/notes-3-11.md).
+"""TVD / SSP classification of the registered schemes (historical NOTES §3.11).
 
 The TVD/SSP-named schemes advertise a property nothing else in the test suite
 measured: that one step does not increase total variation (and, for the SSP
@@ -474,7 +474,7 @@ def test_backward_euler_families_are_tv_to_large_cfl(name):
 
 
 # --------------------------------------------------------------------------- #
-# The full-registry verdict table (the maintained fact of docs/research/integrators/notes-3-11.md)      #
+# The full-registry verdict table (the maintained fact of historical NOTES §3.11)      #
 # --------------------------------------------------------------------------- #
 
 #: (ssp_cfl, tvd_cfl, unconditional) as measured by the Phase 13 sweep
@@ -642,7 +642,7 @@ EXPECTED_VERDICTS = {
     # SSPRKMSVS43) -- the trajectory sweep does not thread history, so the driver
     # re-runs its DP5 starter every step, exactly the cap the Adams/BDF/AM family
     # carries. The tight SSP coefficients are a structural property of the
-    # steady-state convex combination (docs/research/integrators/notes-3-23.md), not a trajectory limit.
+    # steady-state convex combination (historical NOTES §3.23), not a trajectory limit.
     'SSPRKMSVS32': (None, 1.5, False),
     'SSPRKMSVS43': (None, 1.5, False),
     'Adams-Moulton 2 (implicit)': (None, 1.5, False),
@@ -676,7 +676,7 @@ EXPECTED_VERDICTS = {
     'Radau IIA s=2': (None, 5.0, True),
     'Gauss-Legendre 3': (None, 5.0, True),
     'Radau IIA s=3': (None, 5.0, True),
-    # The IMEX multistep family (docs/research/integrators/notes-3-19.md): no tableau attribute the SSP
+    # The IMEX multistep family (historical NOTES §3.19): no tableau attribute the SSP
     # scan reads, so no ssp_cfl. The measured 1.5 is the shared Dormand-Prince
     # cold start's imaginary-axis boundary (the bootstrap is explicit and
     # unstable once CFL*2 >~ 3.4), NOT the backbones' TVD limits -- exactly

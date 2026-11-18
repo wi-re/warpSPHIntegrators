@@ -19,9 +19,10 @@ On a machine with Julia and registry/network access, instantiate once:
 julia --project=scripts/coefficients/julia -e 'using Pkg; Pkg.instantiate()'
 ```
 
-The extracted source dumps and recorded one-step outputs are retained next to
-their scripts. They permit Python checks without downloading Julia packages.
-The full manifest is historical; it is not a requirement of the Python package.
+The source dumps and one-step fixtures read by Python checks live next to their
+scripts. The Wave 6 and Wave 8 one-step runs produce diagnostic output for local
+inspection. Keep those dumps in ignored paths. The Python package has no
+runtime dependency on the Julia manifest.
 
 ## Reproduction
 
@@ -39,14 +40,15 @@ wave 7 assembles source data and compares with the recorded independent Julia
 one-step outputs; wave 8 compares registered first-batch coefficients and emits
 the later batch's literals. The exploratory `wave8/probe_wave8.py` intentionally
 reports source-node and low-precision discrepancies; its failure status is not
-the package validation gate. [Section 3.28](../../docs/research/integrators/notes-3-28.md)
-records the accepted corrections and final numerical gate.
+the package validation gate. The accepted row-sum clocks and weight
+transformations are documented with the registered DIRK methods.
+[DIRK source qualifications](../../docs/docs/families/dirk.md#source-qualifications)
 
 To refresh independent outputs with the pinned Julia environment:
 
 ```bash
 julia --project=scripts/coefficients/julia scripts/coefficients/wave6/extract_tableaus.jl > scripts/coefficients/wave6/extract_out.txt
-julia --project=scripts/coefficients/julia scripts/coefficients/wave6/onestep_check.jl
+julia --project=scripts/coefficients/julia scripts/coefficients/wave6/onestep_check.jl > scripts/coefficients/wave6/onestep_out.txt
 julia --project=scripts/coefficients/julia scripts/coefficients/wave7/extract_wave7.jl
 julia --project=scripts/coefficients/julia scripts/coefficients/wave7/onestep_wave7.jl
 julia --project=scripts/coefficients/julia scripts/coefficients/wave8/extract_wave8.jl
@@ -56,8 +58,8 @@ julia --project=scripts/coefficients/julia scripts/coefficients/wave8/onestep_wa
 The wave-1 exploratory pair is also preserved (`wave1/ode_reference.jl`,
 `wave1/wave1_tableaus.py`). Run the Julia oracle before the Python comparison;
 absence of its output means the original probe cannot validate trajectory matching.
-Original scratch files are retained locally and ignored. New measurements belong
-in dated tracked records with commands, versions and numerical qualifications.
+Keep new run output under ignored local paths. Record source revisions and
+numerical qualifications with the maintained coefficients and fixtures.
 
 ## Phase 8 / first wave-9 batch
 
@@ -93,7 +95,7 @@ bodies, including RKN4's screened limitation. `wave12/generate.py --check` verif
 the packaged fourteen-method coefficient module against that oracle. Runtime
 needs the generated Python module only, not Julia or an external JSON data file.
 
-`wave16/oracle.jl` executes 60 LowStorageRK constructors and 61 alternating/nonalternating branches, with nonlinear and scalar-refinement controls. `wave16/generate.py --check` verifies rooted-tree/time-node screening and the generated immutable full-stage RK coefficient module; see [the validation record](../../docs/development/expanded-rk-validation.md).
+`wave16/oracle.jl` executes 60 LowStorageRK constructors and 61 alternating/nonalternating branches, with nonlinear and scalar-refinement controls. `wave16/generate.py --check` verifies rooted-tree/time-node screening and the generated immutable full-stage RK coefficient module; see [the validation record](../../docs/development/numerical-qualifications.md#expanded-runge-kutta).
 
 `wave10/adaptive_adams.jl` executes actual VCABM constant-cache helpers on uniform/irregular basis histories and the mature accepted-order branch on 243 normalized-error cases. Package startup/maturity, lower-order bound and retry policy are explicitly separate.
 

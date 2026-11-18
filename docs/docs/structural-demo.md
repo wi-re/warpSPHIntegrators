@@ -145,7 +145,7 @@ second-order refinement. Directly counted work is 1,680 RHS evaluations and 480
 GMRES iterations at rho=.5, versus Newmark's 840 evaluations and 360 iterations
 with the same problem and solver tolerances. This small consumer establishes
 behavior and its measured cost; large structural/SPH solve scaling remains a
-separate downstream gate. See [the driver validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/generalized-alpha-validation.md).
+separate downstream gate. See [the generalized-alpha regression tests](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_generalized_alpha.py).
 
 The pinned OrdinaryDiffEq source refreshes acceleration and uses a beta formula
 that differs from the classical scheme. The demo includes separate negative
@@ -153,4 +153,4 @@ controls for both issues. At rho=1 its cached beta expression gives 1/16 rather
 than 1/4; the scalar amplification radius at `omega*dt=4` becomes 5.83. This
 isolates the expression, not a complete run of the upstream solver. A known
 consumer is therefore already catching problems that a source-name audit cannot.
-See the [source audit and validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/structural-demo-validation.md).
+[Structural source controls](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_structural_demo.py)

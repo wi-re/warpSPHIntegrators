@@ -118,6 +118,5 @@ Use their known solutions to distinguish stability, local error and solver cost.
 For example, the measured 1,024-entry manufactured reaction–diffusion problem at
 h=.1 gives ETDRK2/3/4 errors about 6.36e-4 / 4.51e-6 / 4.34e-8. Higher order
 improves accuracy here, while the older second-order implementation is faster at
-its larger error. This is an accuracy/work comparison, not a universal speed
-ranking. [The measurement record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/exponential-validation.md)
-keeps the hardware, operator and gradient qualifications.
+its larger error. Compare cost at the accuracy and problem size you need.
+[Reproduce the comparison](https://github.com/wi-re/warpSPHIntegrators/blob/main/benchmarks/exponential_backend.py)

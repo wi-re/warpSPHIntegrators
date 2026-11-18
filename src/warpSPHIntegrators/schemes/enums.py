@@ -33,12 +33,12 @@ class IntegrationSchemeType(Enum):
     bogackiShampine = 23
     dormandPrince = 24
     cashKarp = 25
-    # Diagonally implicit (docs/research/integrators/notes-3-6.md Phase 2). None implement first-stage reuse.
+    # Diagonally implicit (historical NOTES §3.6 Phase 2). None implement first-stage reuse.
     backwardEuler = 26
     implicitMidpoint = 27
     trapezoidal = 28
     sdirk2 = 29
-    # Explicit linear multistep (docs/research/integrators/notes-3-6.md Phase 1). `steps == order - 1`; none
+    # Explicit linear multistep (historical NOTES §3.6 Phase 1). `steps == order - 1`; none
     # implement first-stage reuse (a different, single-entry-lookback mechanism).
     ab2 = 30
     ab3 = 31
@@ -55,48 +55,48 @@ class IntegrationSchemeType(Enum):
     bdf3 = 42
     esdirk324l2sa = 43
     esdirk436l2sa = 44
-    # Additive (IMEX) Kennedy-Carpenter ARK pairs (docs/research/integrators/notes-3-9.md Phase 5). Each is an
+    # Additive (IMEX) Kennedy-Carpenter ARK pairs (historical NOTES §3.9 Phase 5). Each is an
     # explicit + implicit half pair; the combined method is not FSAL, so neither
     # implements first-stage reuse.
     ark324l2sa = 45
     ark436l2sa = 46
-    # Higher-order BDF (docs/research/integrators/notes-3-8.md Phase 4). BDF1/2 are A-stable; BDF3-BDF5 are
+    # Higher-order BDF (historical NOTES §3.8 Phase 4). BDF1/2 are A-stable; BDF3-BDF5 are
     # A(alpha)-stable (cone half-angles 86.03 / 73.35 / 51.84 deg).
     bdf4 = 47
     bdf5 = 48
-    # Fully implicit (iterated) Adams-Moulton correctors (docs/research/integrators/notes-3-8.md Phase 4),
+    # Fully implicit (iterated) Adams-Moulton correctors (historical NOTES §3.8 Phase 4),
     # distinct from the ABM PECE predictor-correctors above.
     am2 = 49
     am3 = 50
     am4 = 51
-    # Relaxed Chebyshev / Lobatto super-timestepping (docs/research/integrators/notes-3-13.md, Phase 12).
+    # Relaxed Chebyshev / Lobatto super-timestepping (historical NOTES §3.13, Phase 12).
     # Explicit, matrix-free, O(s^2) real-axis stability; s is a per-step parameter
     # (pass s= or lambda_max=). None implement first-stage reuse.
     rkc1 = 52
     rkc2 = 53
     rkl2 = 54
-    # Rosenbrock-W (linearly implicit, semilinear split) (docs/research/integrators/notes-3-14.md, Phase 7).
+    # Rosenbrock-W (linearly implicit, semilinear split) (historical NOTES §3.14, Phase 7).
     # Each stage is one GMRES solve against a frozen operator W (no outer Newton);
     # not stiffly accurate, so no first-stage reuse.
     ros3p = 55
-    # Exponential integrator (docs/research/integrators/notes-3-15.md, Phase 7): integrates the linear part
+    # Exponential integrator (historical NOTES §3.15, Phase 7): integrates the linear part
     # exactly via the matrix exponential / phi_k, matrix-free through a Krylov
     # approximation of phi_k(hL)v. Not stiffly accurate, so no first-stage reuse.
     etd2rk = 56
-    # Exponential Rosenbrock (docs/research/integrators/notes-3-16.md, Phase 7): order 3 with an embedded
+    # Exponential Rosenbrock (historical NOTES §3.16, Phase 7): order 3 with an embedded
     # order-2 estimator; freezes the FULL right-hand-side Jacobian (no semilinear
     # split needed), phi_k(hJn)v matrix-free through a Krylov approximation.
     # Exact on linear problems, L-stable for the linear part; not stiffly
     # accurate, so no first-stage reuse.
     exprb32 = 57
-    # Coupled (block) fully implicit RK (docs/research/integrators/notes-3-18.md, Phase 6): the stage
+    # Coupled (block) fully implicit RK (historical NOTES §3.18, Phase 6): the stage
     # equations are solved as one s-by-s coupled system (fullyimplicit.BlockState),
     # so first-stage reuse does not apply to either. Gauss-Legendre 2 is order 4,
     # A-stable and symplectic; Radau IIA s=2 is order 3, L-stable, stiffly
     # accurate.
     gaussLegendre2 = 58
     radauIia2 = 59
-    # IMEX linear multistep (docs/research/integrators/notes-3-19.md, Phase 12): a BDF / trapezoidal
+    # IMEX linear multistep (historical NOTES §3.19, Phase 12): a BDF / trapezoidal
     # implicit backbone for the stiff part plus explicit endpoint extrapolation
     # for the smooth part (imexmultistep.py). A plain callable degenerates to
     # the pure-implicit limit (BDF2 / BDF3 / trapezoidal), so no first-stage
@@ -181,7 +181,7 @@ class IntegrationSchemeType(Enum):
     # 2026-10-13): the Verner family, Tsitouras's high-order embedded pairs
     # (tanyam7, tsitpap8), Dormand-Prince 8, and the Feagin symmetric methods.
     # Coefficients from ODE v7.8.1's caches, cross-checked one step against
-    # the real ODE solvers (docs/research/integrators/notes-3-27.md). The embedded pairs (vern6-9,
+    # the real ODE solvers (historical NOTES §3.27). The embedded pairs (vern6-9,
     # rkv76iia, tanyam7, tsitpap8) store `b` as a (main, embedded) tuple;
     # dp8 and the feagins are fixed-step plain tableaus (DP8's ODE estimate
     # is a dual 5th+3rd-order companion, not a (p-1) solution). FSAL:
@@ -200,7 +200,7 @@ class IntegrationSchemeType(Enum):
     feagin14 = 107
     # The OrdinaryDiffEq wave-8 DIRK tableaus (docs/development/plan-reconciliation-2026-10-23.md,
     # 2026-10-13): the remaining ODE v7.8.1 OrdinaryDiffEqSDIRK methods
-    # (docs/research/integrators/notes-3-28.md), all on the JFNK DIRK driver. Sub-batch A is the L-stable
+    # (historical NOTES §3.28), all on the JFNK DIRK driver. Sub-batch A is the L-stable
     # stiff workhorse set (kvaerno4 is A- but not L-stable, R(inf) ~ 0.72;
     # sspsdirk2 is A- but not L-stable, R(inf) -> 1). Sub-batch B: the L-stable
     # ARS family + bhr553, the L-stable cash4/hairer4/hairer42 (embedded (4,3)
@@ -346,7 +346,7 @@ class Symplectic(Enum):
     Verlet, the Forest-Ruth PEFRL/VEFRL). Symplectic for separable
     Hamiltonians (force depending on position alone) -- with a
     velocity-dependent force the order-2+ members drop to first order
-    (docs/research/integrators/notes-index.md, 'Still open').
+    (historical NOTES, 'Still open').
     """
     semiImplicitEuler = IntegrationSchemeType.semiImplicitEuler.value
     symplecticEuler = IntegrationSchemeType.symplecticEuler.value
@@ -397,7 +397,7 @@ class DIRK(Enum):
     tableaus: the Kvaerno and KenCarp stiff workhorses, the Kennedy-Carpenter
     ESDIRK325/436L2SA2/437/547L2SA2/54I8/659L2SA family, SSPSDIRK2, the
     L-stable ARS family + BHR553, Cash4/Hairer4/Hairer42 (embedded (4,3)
-    pairs), and the Ferracina-Spijker SFSDIRK4-8 (docs/research/integrators/notes-3-28.md). The
+    pairs), and the Ferracina-Spijker SFSDIRK4-8 (historical NOTES §3.28). The
     stiffly accurate tableaus with an explicit first stage accept lossless
     `priorStep` reuse.
     """

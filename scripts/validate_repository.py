@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -18,7 +19,8 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 IGNORED = {'.git', '.tmp', '.venv', 'node_modules', 'build', '.docusaurus',
-           '__pycache__', '.pytest_cache', 'literature', 'dist'}
+           '__pycache__', '.pytest_cache', 'literature', 'dist',
+           '.agents', '.aws', '.claude', '.codex', '.qwen'}
 REPOSITORY_URL = 'https://github.com/wi-re/warpSPHIntegrators/blob/main/'
 LINK = re.compile(r'!?\[(?:[^\[\]\n]|\[[^\]\n]*\])*\]\(([^\n)]+)\)')
 
@@ -103,12 +105,19 @@ def validate_disposition_paths(entries, root=ROOT):
     return errors
 
 
+def repository_files(root):
+    for directory, subdirectories, files in os.walk(root):
+        subdirectories[:] = sorted(name for name in subdirectories if name not in IGNORED)
+        for name in sorted(files):
+            yield Path(directory) / name
+
+
 def validate(root=ROOT):
     errors = []
     pages = notebooks = links = 0
     anchor_cache = {}
-    for path in sorted(root.rglob('*')):
-        if not path.is_file() or any(part in IGNORED for part in path.relative_to(root).parts):
+    for path in repository_files(root):
+        if path.suffix not in ('.md', '.ipynb') or not path.is_file():
             continue
         texts = []
         if path.suffix == '.md':
@@ -120,6 +129,8 @@ def validate(root=ROOT):
             if any(cell.get('outputs') or cell.get('execution_count') is not None
                    for cell in notebook['cells'] if cell['cell_type'] == 'code'):
                 errors.append(f'{path.relative_to(root)}: strip notebook execution outputs and counts')
+            if 'widgets' in notebook.get('metadata', {}):
+                errors.append(f'{path.relative_to(root)}: strip saved notebook widget state')
             for i, cell in enumerate(notebook['cells']):
                 source = ''.join(cell['source'])
                 if cell['cell_type'] == 'markdown':
@@ -145,8 +156,9 @@ def validate(root=ROOT):
                 if not target.exists():
                     errors.append(f'{path.relative_to(root)}: missing target {link}')
                 elif fragment and target.suffix == '.md':
-                    valid = anchor_cache.setdefault(target, anchors(target))
-                    if fragment not in valid and not re.fullmatch(r'L\d+(?:-L\d+)?', fragment):
+                    if target not in anchor_cache:
+                        anchor_cache[target] = anchors(target)
+                    if fragment not in anchor_cache[target] and not re.fullmatch(r'L\d+(?:-L\d+)?', fragment):
                         errors.append(f'{path.relative_to(root)}: missing anchor {link}')
 
     from warpSPHIntegrators.schemes import IntegrationSchemes

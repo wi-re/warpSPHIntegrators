@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import torch
 from warpSPHIntegrators import TensorState, tensor_rhs, get_scheme, solve
+from warpSPHIntegrators.solvers import stage_block_preconditioner
 
 ORACLE=json.loads((Path(__file__).resolve().parents[1]/'scripts/coefficients/wave9/oracle.json').read_text())
 NAMES=[('gaussLegendre3','Gauss-Legendre 3',2),('radauIia3','Radau IIA s=3',3)]
@@ -42,14 +43,17 @@ def test_nonlinear_one_step_state_and_error_match_independent_dense_newton(key,n
 
 
 @pytest.mark.parametrize('key,name,companion_order',NAMES)
-def test_nonlinear_companion_branch_has_its_own_declared_order(key,name,companion_order):
+def test_nonlinear_main_and_companion_have_their_declared_orders(key,name,companion_order):
+    method = get_scheme(name)
     errors=[];main_errors=[]
-    for h in (.1,.05,.025):
-        result=get_scheme(name)(TensorState(torch.ones(1,dtype=torch.float64)),h,tensor_rhs(lambda t,y:y*y),solver_opts=OPTS)
+    for h in (.2,.1,.05):
+        result=method(TensorState(torch.ones(1,dtype=torch.float64)),h,tensor_rhs(lambda t,y:y*y),solver_opts=OPTS)
+        assert result.step_status.tolerance_converged
         exact=1/(1-h)
         errors.append(abs(float((result.state.y-result.error.y)[0])-exact))
         main_errors.append(abs(float(result.state.y[0])-exact))
     assert math.log(errors[-2]/errors[-1],2)>companion_order+1-.3
+    assert math.log(main_errors[-2]/main_errors[-1],2)>method.order+1-.4
     assert errors[-1]>100*main_errors[-1]
 
 
@@ -65,16 +69,22 @@ def test_null_rhs_evaluation_is_only_paid_when_its_weight_is_nonzero(key,name,co
 
 
 @pytest.mark.parametrize('key,name,companion_order',NAMES)
-def test_state_parameter_and_estimate_gradients_match_finite_difference(key,name,companion_order):
-    def step(value,track):
-        y=torch.tensor([.7],dtype=torch.float64,requires_grad=track)
+@pytest.mark.parametrize('preconditioned',[False,True])
+def test_state_parameter_and_estimate_gradients_match_finite_difference(key,name,companion_order,preconditioned):
+    def step(initial,value,track):
+        y=torch.tensor([initial],dtype=torch.float64,requires_grad=track)
         rate=torch.tensor(value,dtype=torch.float64,requires_grad=track)
-        result=get_scheme(name)(TensorState(y),.1,tensor_rhs(lambda t,y:-rate*y*y),solver_opts=OPTS)
+        options = dict(OPTS)
+        if preconditioned:
+            options['preconditioner'] = stage_block_preconditioner(-2 * rate * y)
+        result=get_scheme(name)(TensorState(y),.1,tensor_rhs(lambda t,y:-rate*y*y),solver_opts=options)
         return result.state.y.sum()+result.error.y.sum(),y,rate
-    output,y,rate=step(2.,True);gy,gp=torch.autograd.grad(output,(y,rate))
-    eps=1e-4;finite=(step(2.+eps,False)[0]-step(2.-eps,False)[0])/(2*eps)
-    assert math.isfinite(gy.item())
-    assert gp.item()==pytest.approx(finite.item(),rel=2e-6,abs=1e-10)
+    output,y,rate=step(.7,2.,True);gy,gp=torch.autograd.grad(output,(y,rate))
+    eps=1e-4
+    finite_state=(step(.7+eps,2.,False)[0]-step(.7-eps,2.,False)[0])/(2*eps)
+    finite_parameter=(step(.7,2.+eps,False)[0]-step(.7,2.-eps,False)[0])/(2*eps)
+    assert gy.item()==pytest.approx(finite_state.item(),rel=2e-6,abs=1e-10)
+    assert gp.item()==pytest.approx(finite_parameter.item(),rel=2e-6,abs=1e-10)
 
 
 @pytest.mark.parametrize('key,name,companion_order',NAMES)

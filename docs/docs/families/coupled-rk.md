@@ -47,7 +47,7 @@ the decomposition callback supplies real `(T,Q)` satisfying `A=Q*T*Q.T`.
 Applications can provide sparse, multigrid or matrix-free operations independently
 of frontend integration. The backend adds no SciPy runtime dependency; the
 reference stencil benchmark uses optional SciPy Schur and sparse ILU routines.
-See [the higher-stage backend validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/higher-collocation-validation.md).
+See [the independent higher-stage coefficients and steps](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave9/higher_stages.json).
 
 ## The block driver
 
@@ -211,8 +211,8 @@ three-stage method; maximum additional native RSS is about 155 MiB. General
 unstructured/multifield SPH assembly remains application work. The fixed catalog stops at three stages. The `Collocation` factory supports
 two through nine stages under its separate coefficient, solve and accuracy
 qualification; those configurations are not extra fixed registrations. See
-[the recorded gate and benchmark](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/phase6-validation.md)
-and [registered-driver validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/phase8-wave9-validation.md),
+[the spatial benchmark](https://github.com/wi-re/warpSPHIntegrators/blob/main/benchmarks/implicit_scale.py)
+and [the registered-driver regressions](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_firk_wave9.py),
 with [preconditioner usage](../solver).
 
 ## References
@@ -227,5 +227,3 @@ warm-start, the GMRES finding), `tests/test_hamiltonian.py` (GL2
 symplecticity), `tests/test_stiff.py` (Radau L-damping), `tests/test_tvd.py`
 (both: no SSP coefficient — `blockTableau` is not read by the tableau
 classifier — measured per-step TVD to CFL 5).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

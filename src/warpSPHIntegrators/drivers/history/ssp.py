@@ -30,7 +30,7 @@ multistep saving. ``tests/test_multistep.py`` pins this "safe but expensive,
 never silently wrong" fallback as a tested property.
 
 Cold start: Dormand-Prince 5(4) for the first ``steps`` calls, the library's
-uniform multistep bootstrap (docs/research/integrators/notes-3-7.md pain point 1). OrdinaryDiffEq
+uniform multistep bootstrap (historical NOTES §3.7 pain point 1). OrdinaryDiffEq
 self-starts these with a 2nd-order Heun step; a fixed ``(k - 1)``-step
 bootstrap of a ``q``-order starter accumulates only ``O(dt^{q+1})`` starting
 error (``k - 1`` is a constant, not ``T/dt``, steps), so a ``p``-order method

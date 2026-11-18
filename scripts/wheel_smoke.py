@@ -1,5 +1,6 @@
 """Executed outside the checkout by validate_wheel; imports only the installed wheel."""
 
+from contextlib import nullcontext
 from pathlib import Path
 import importlib
 import importlib.metadata
@@ -8,6 +9,7 @@ import math
 import pkgutil
 import sys
 import tempfile
+from types import SimpleNamespace
 
 import torch
 import warpSPHIntegrators as package
@@ -15,7 +17,7 @@ from warpSPHIntegrators import TensorState, tensor_rhs, get_scheme, solve
 from warpSPHIntegrators.schemes import ExplicitRK
 from warpSPHIntegrators.schemes import ConservedLagrangian, ProjectedStep
 from warpSPHIntegrators.schemes import filter_schemes, GeneralizedAlpha, Collocation, VariableAdams, StabilizedRK, Nystrom, NDF, AdaptiveNDF, AdaptiveAdams, Extrapolation, FunctionMap, ExpandedRK, ImprovedNystrom, ParallelDIRK, Rosenbrock, OrthogonalRK, ExponentialRK
-from warpSPHIntegrators.state import StepHistory, get_reference_state
+from warpSPHIntegrators.state import StepHistory, current_evaluation, evaluation_resources, get_reference_state
 from warpSPHIntegrators.adapters import SemilinearRHS, tensor_map
 import warpSPHIntegrators.testing as testing
 from warpSPHIntegrators.runtime import Event, save_checkpoint, load_checkpoint
@@ -57,8 +59,39 @@ result = get_scheme('RK4')(problem.initial(), .01, problem.rhs)
 assert torch.isfinite(get_reference_state(result.state).x).all()
 # The installed runner, dense/event path and portable restart must work together.
 rhs = tensor_rhs(lambda t, y: -y)
-run = solve('Dormand-Prince 5(4)', TensorState(y), 1., rhs, dt=.3,
-            adaptive=True, rtol=1e-8, atol=1e-10, sample_times=[.25,.75])
+attempts = []
+accepted_times = []
+
+
+def scoped_decay(t, value):
+    context = current_evaluation()
+    assert context.purpose == 'rhs' and context.stage_path
+    attempts.append(context.find('attempt').key)
+    return -value
+
+
+def accept(memory):
+    assert current_evaluation().kind == 'continuation'
+    accepted_times.append(memory.state.t)
+    return memory
+
+
+dp = 'Dormand-Prince 5(4)'
+scoped_rhs = tensor_rhs(scoped_decay)
+with evaluation_resources(SimpleNamespace(scope=lambda request: nullcontext())):
+    run = solve(dp, TensorState(y), 1., scoped_rhs, dt=.3, adaptive=True,
+                rtol=1e-8, atol=1e-10, sample_times=[.25,.75], continuation=accept)
+    assert current_evaluation() is None
+    assert run.rejected_steps > 0 and len(set(attempts)) == run.attempts
+    assert len(accepted_times) == run.accepted_steps and accepted_times[-1] == run.state.t
+    end = 1. + run.last_dt
+    attempts.clear()
+    reused = solve(dp, None, end, scoped_rhs, restart=run.checkpoint, dt=run.last_dt)
+    reused_calls = len(attempts)
+    attempts.clear()
+    cold = solve(dp, None, end, scoped_rhs, restart=run.checkpoint, dt=run.last_dt, reuse=False)
+    assert reused.accepted_steps == cold.accepted_steps == 1
+    assert reused_calls + 1 == len(attempts) and torch.equal(reused.state.y, cold.state.y)
 assert run.state.t == 1. and torch.allclose(run.state.y,y*math.exp(-1),rtol=3e-8)
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / 'restart.pt'
@@ -178,12 +211,19 @@ expanded=solve(ExpandedRK('RDPK3SpFSAL510'),TensorState(torch.ones(1,dtype=torch
     dt=.2,adaptive=True,rtol=1e-8,atol=1e-10,callback=expanded_records.append)
 assert expanded.successful and abs(expanded.state.y.item()-math.exp(-1))<2e-8
 assert expanded_records[-1].result.estimate_order==5
-print(f'Installed wheel {package.__version__}: all modules/exports, py.typed, '
-      f'{len(filter_schemes(state_kind="tensor"))} tensor drivers, advanced state protocol, '
-      'adaptive sampling/events, portable restart, stiff bootstrap, stage preconditioning, physical splitting and generalized-alpha continuation pass')
-
 exponential=solve(ExponentialRK('Exprb43'),TensorState(torch.ones(1,dtype=torch.float64)),.5,
     tensor_rhs(lambda t,y:-y+.2*y*y-.2*math.exp(-2*t)),dt=.125)
 assert exponential.successful and abs(exponential.state.y.item()-math.exp(-.5))<1e-6
 from warpSPHIntegrators.experiments import taylor_step
 assert abs(taylor_step(lambda t,y:-y,0.,torch.ones(1,dtype=torch.float64),.01,4).item()-math.exp(-.01))<1e-12
+print(f'Installed wheel {package.__version__}: all modules/exports, py.typed, '
+      f'{len(filter_schemes(state_kind="tensor"))} tensor drivers, advanced state protocol, '
+      'resource-scoped retry and reuse, adaptive sampling/events, portable restart, '
+      'stiff bootstrap, stage preconditioning, physical splitting and generalized-alpha continuation pass')
+
+if len(sys.argv) > 3:
+    Path(sys.argv[3]).write_text(json.dumps({
+        'version': package.__version__,
+        'import_origin': str(Path(package.__file__).resolve()),
+        'venv_prefix': str(prefix),
+    }))

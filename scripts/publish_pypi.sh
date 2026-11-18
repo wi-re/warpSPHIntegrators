@@ -4,9 +4,11 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: bash scripts/publish_pypi.sh [--testpypi] [--skip-existing]
+Usage: bash scripts/publish_pypi.sh [--testpypi] [--skip-existing] [--build-only] [--no-isolation]
 
-Builds the package, runs twine checks, and uploads it to PyPI or TestPyPI.
+Builds the package in a fresh output directory and runs Twine checks.
+Use --build-only to keep the artifacts locally without uploading.
+Use --no-isolation to build with dependencies from the current environment.
 
 Credential sources:
   1. ~/.pypirc configured with scripts/setup_pypi_token.sh
@@ -17,6 +19,8 @@ EOF
 repository="pypi"
 repository_url="https://upload.pypi.org/legacy/"
 skip_existing=0
+build_only=0
+build_options=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -27,6 +31,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --skip-existing)
             skip_existing=1
+            shift
+            ;;
+        --build-only)
+            build_only=1
+            shift
+            ;;
+        --no-isolation)
+            build_options+=(--no-isolation)
             shift
             ;;
         -h|--help)
@@ -87,13 +99,26 @@ fi
 
 if [[ -d .git ]]; then
     if [[ -n "$(git status --short)" ]]; then
-        echo "Warning: git working tree is not clean. Publishing will use the current local contents." >&2
+        echo "Warning: git working tree is not clean. The build will use the current local contents." >&2
     fi
 fi
 
-rm -rf build dist
-"$python_bin" -m build
-"$python_bin" -m twine check dist/*
+mkdir -p .tmp
+release_dir="$(mktemp -d "$project_root/.tmp/pypi.XXXXXX")"
+"$python_bin" -m build --outdir "$release_dir" "${build_options[@]}"
+shopt -s nullglob
+wheels=("$release_dir"/*.whl)
+sdists=("$release_dir"/*.tar.gz)
+if [[ ${#wheels[@]} -ne 1 || ${#sdists[@]} -ne 1 ]]; then
+    echo "Expected one wheel and one source distribution in $release_dir." >&2
+    exit 1
+fi
+artifacts=("${wheels[0]}" "${sdists[0]}")
+"$python_bin" -m twine check "${artifacts[@]}"
+printf 'Checked artifacts in %s\n' "$release_dir"
+if [[ $build_only -eq 1 ]]; then
+    exit 0
+fi
 
 upload_args=("$python_bin" -m twine upload)
 if [[ $skip_existing -eq 1 ]]; then
@@ -102,14 +127,14 @@ fi
 
 if [[ "$repository" == "pypi" ]]; then
     if [[ -n "${PYPI_TOKEN:-}" ]]; then
-        TWINE_USERNAME="__token__" TWINE_PASSWORD="$PYPI_TOKEN" "${upload_args[@]}" --repository-url "$repository_url" dist/*
+        TWINE_USERNAME="__token__" TWINE_PASSWORD="$PYPI_TOKEN" "${upload_args[@]}" --repository-url "$repository_url" "${artifacts[@]}"
     else
-        "${upload_args[@]}" --repository pypi dist/*
+        "${upload_args[@]}" --repository pypi "${artifacts[@]}"
     fi
 else
     if [[ -n "${TEST_PYPI_TOKEN:-}" ]]; then
-        TWINE_USERNAME="__token__" TWINE_PASSWORD="$TEST_PYPI_TOKEN" "${upload_args[@]}" --repository-url "$repository_url" dist/*
+        TWINE_USERNAME="__token__" TWINE_PASSWORD="$TEST_PYPI_TOKEN" "${upload_args[@]}" --repository-url "$repository_url" "${artifacts[@]}"
     else
-        "${upload_args[@]}" --repository testpypi dist/*
+        "${upload_args[@]}" --repository testpypi "${artifacts[@]}"
     fi
 fi

@@ -108,7 +108,7 @@ The pinned `RKN4` formula is excluded: its velocity-only third-order condition
 is 1/12 instead of 1/6 and measured velocity convergence is order two. Under
 velocity-independent acceleration its position/final coefficients match
 Nystrom4VelocityIndependent.
-See [source, numerical and consumer evidence](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/nystrom-backend-validation.md).
+See [the Nyström source fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave12/nystrom.json).
 
 ## Improved Nyström: reusing force history
 
@@ -161,4 +161,4 @@ method. Maximum position/velocity errors were 1.33e-6/4.91e-6 versus
 1.08e-5/3.32e-5. Cheap tensor RHS timings favored the one-step method: retaining
 and checking history has overhead. This is a measured force/accuracy niche,
 not a general wall-clock speed claim.
-See [corrected-source and consumer validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/improved-nystrom-validation.md).
+See [the corrected IRKN source fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave12/irkn_corrected.json).

@@ -25,7 +25,7 @@ class IntegrationScheme(NamedTuple):
     fsal: bool = False
 
     # ------------------------------------------------------------------ #
-    # docs/research/integrators/notes-index.md S3: metadata a driver needs to tell schemes apart without    #
+    # historical NOTES S3: metadata a driver needs to tell schemes apart without    #
     # special-casing them by name. All default to the "plain explicit RK"  #
     # answer, so every scheme registered before this landed is unaffected. #
     # ------------------------------------------------------------------ #

@@ -1,4 +1,4 @@
-"""Exponential integrators: ETD2RK (docs/research/integrators/notes-3-15.md) and EXPRB32 (docs/research/integrators/notes-3-16.md),
+"""Exponential integrators: ETD2RK (historical NOTES §3.15) and EXPRB32 (historical NOTES §3.16),
 Phase 7.
 
 A **two-stage, second-order exponential time-differencing Runge-Kutta (ETD2RK)**
@@ -132,9 +132,9 @@ import torch
 from torch.profiler import record_function
 
 from warpSPHIntegrators.state.fields import flatten_integrated, get_reference_state, integrated_field_names, unflatten_integrated
-from warpSPHIntegrators.solvers.krylov import _state_requires_grad, fd_matvec, jvp_matvec
+from warpSPHIntegrators.solvers.krylov import _state_requires_grad, fd_matvec, jvp_matvec, _default_ft_eps, _linear_map_reattach
+from warpSPHIntegrators.solvers.matrix_functions import _arnoldi
 from warpSPHIntegrators.adapters.rhs import resolve
-from warpSPHIntegrators.drivers.implicit.rosenbrock import _default_ft_eps
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 from warpSPHIntegrators.solvers.nonlinear import SolveDiagnostics
 from warpSPHIntegrators.state.lifecycle import finalizeSystem, initializeSystem, reject_prior_step, split_return, updateStateEuler, updateStep
@@ -175,42 +175,6 @@ def _phi_series(H, e1, k, tol=1e-15, max_terms=500):
     return s
 
 
-def _arnoldi(matvec, v, m, tol):
-    """Classic Arnoldi process for the matrix-free operator ``matvec`` built on
-    the starting vector ``v`` -- the same Hessenberg construction as
-    ``jfnk.gmres`` minus the restart / right-hand-side machinery (we only need the
-    Krylov subspace and its Hessenberg projection, not a solve).
-
-    Returns ``(V, H, norm_v, n_iter)``: ``V`` is the orthonormal Krylov basis
-    (``len(V) >= n_iter``), ``H`` is the ``(m+1) x m`` Hessenberg projection with
-    its first ``n_iter`` columns filled, ``norm_v = ||v||``, and ``n_iter`` the
-    number of ``matvec`` applications. The residual ``H[n_iter, n_iter-1]`` is the
-    Krylov residual, so the accuracy of the projected ``phi_k`` is readable from
-    it.
-    """
-    norm_v = float(torch.linalg.norm(v))
-    if norm_v == 0.0:
-        return [], torch.zeros(0, 0, dtype=v.dtype, device=v.device), 0.0, 0
-    m_eff = max(1, min(m, v.shape[0]))
-    v0 = v / norm_v
-    w0 = matvec(v0)
-    scale = max(1.0, float(torch.linalg.norm(w0)))
-    H = torch.zeros(m_eff + 1, m_eff, dtype=v.dtype, device=v.device)
-    V = [v0]
-    n_iter = 0
-    for k in range(m_eff):
-        w = w0 if k == 0 else matvec(V[k])
-        n_iter = k + 1
-        for i in range(k + 1):
-            H[i, k] = torch.dot(w, V[i])
-            w = w - H[i, k] * V[i]
-        H[k + 1, k] = torch.linalg.norm(w)
-        if float(H[k + 1, k]) < tol * scale:
-            break
-        V.append(w / H[k + 1, k])
-    return V, H, norm_v, n_iter
-
-
 def krylov_phi(matvec, v, k, *, m, tol):
     """Matrix-free ``phi_k(A) v`` where ``A`` is the linear operator ``matvec``
     applies: build the Krylov subspace from ``v`` (``_arnoldi``), project ``A`` to
@@ -233,37 +197,6 @@ def krylov_phi(matvec, v, k, *, m, tol):
     for i in range(n_iter):
         out = out + phi_e1[i] * V[i]
     return norm_v * out, n_iter
-
-
-# --------------------------------------------------------------------------- #
-# Differentiable re-attachment of a constant linear map                       #
-# --------------------------------------------------------------------------- #
-
-def _linear_map_reattach(x_g, value, transpose_action):
-    """Re-attach the value of a *constant* linear map ``M x`` to the autograd tape.
-
-    ``x_g`` is the (differentiable) input, ``value`` is the detached forward value
-    of ``M x_g``, and ``transpose_action`` answers ``v -> M^T v``. The returned
-    tensor has the exact value ``value`` and the adjoint gradient ``d/dx_g = M^T``
-    (the map is a constant, so its derivative is itself, not a Hessian). This is
-    the exponential-integrator analogue of the Rosenbrock frozen-operator
-    re-attachment, and of ``jfnk._implicit_diff_reattach``.
-
-    When ``x_g`` carries no gradient (e.g. the nonlinear part ``N`` is identically
-    zero on a purely linear problem), the value is independent of the input and
-    there is nothing to attach: return the detached ``value`` as is.
-    """
-    if not x_g.requires_grad:
-        return value
-
-    out = value + (x_g - x_g.detach())
-
-    def hook(grad):
-        with torch.no_grad():
-            return transpose_action(grad)
-
-    out.register_hook(hook)
-    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -601,7 +534,7 @@ def integrateEXPRB32(state, dt, f, *args, **kwargs) -> IntegrationResult:
 
             # The time derivative vn = f_t(tn, yn) (the HOS section-6 term).
             if f_t == 'fd':
-                eps_t = ft_eps if ft_eps is not None else _default_ft_eps(tn, dt, dtype)
+                eps_t = ft_eps if ft_eps is not None else _default_ft_eps(dt, dtype)
                 fte_flat, _, _, _ = f_flat(y_flat, tn + eps_t, combined_counted)
                 vn_flat = (fte_flat - F_n_flat) / eps_t
             else:
@@ -738,7 +671,7 @@ def _attach_grad_exprb32(state, tn, dt, combined, f_t, ft_eps, phi_dim, phi_tol,
     yn_g = flatten_integrated(state)
     F_n_g = f_flat_g(yn_g, tn)
     if f_t == 'fd':
-        eps_t = ft_eps if ft_eps is not None else _default_ft_eps(tn, dt, dtype)
+        eps_t = ft_eps if ft_eps is not None else _default_ft_eps(dt, dtype)
         vn_g = (f_flat_g(yn_g, tn + eps_t) - F_n_g) / eps_t
     else:
         vn_g = None

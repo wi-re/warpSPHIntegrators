@@ -11,7 +11,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--startup',type=Path,default=Path('.tmp/phase6/startup/report.json'))
     parser.add_argument('--scale',type=Path,default=Path('.tmp/phase6/scale/report.json'))
-    parser.add_argument('--output',type=Path,default=Path('docs/assets/phase6-implicit-gates.png'))
+    parser.add_argument('--output',type=Path,default=Path('.tmp/phase6/phase6-implicit-gates.png'))
     args=parser.parse_args()
     startup=json.loads(args.startup.read_text());scale=json.loads(args.scale.read_text())
     fig,axes=plt.subplots(1,3,figsize=(14,4.3),layout='constrained')

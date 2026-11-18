@@ -49,10 +49,9 @@ restarting; arbitrary functions and external resources are not serialized.
 Custom simulation objects still use application-owned serialization.
 
 This migration targets the known warpSPH/sibling consumer set. Keep advanced
-tableau access, typed finalization/rerun data and deferred clock hooks through
-their explicit interfaces; a storage alias is not a promise to restore removed
-wildcard imports. The [architecture rationale](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/architecture.md#package-design-rationale)
-explains those ownership boundaries and links the original consumer audit.
+tableau access, typed finalization and rerun data, and deferred clock hooks
+through their explicit interfaces. Stored enum aliases preserve pickle and
+checkpoint loading. Update wildcard imports to the individual interfaces.
 
 ## Definitions and extensions
 
@@ -67,8 +66,6 @@ step controls. The runner and wrappers recognize this contract rather than a
 list of known factory classes. Physical composition still rejects history-bearing
 subflows and unsupported negative dissipative steps.
 
-The numerical validation keeps the existing order, stability, gradient,
-quantity, rejection, history and clock gates. The refactor does not claim new GPU
-graph coverage or equivalence to deferred upstream controllers. See the
-[validation record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/package-refactor-validation.md)
-for the exact checks and consumer limits.
+The refactor retained the order, stability, gradient, quantity, rejection,
+history and clock gates. Its consumer checks cover the recorded CPU cases.
+[Import and stored-data regressions](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_package_api.py)

@@ -25,7 +25,7 @@ jobs:
           python-version: '3.13'
           cache: pip
       - name: Install build tooling
-        run: python -m pip install build wheel 'setuptools>=61.0'
+        run: python -m pip install build wheel 'setuptools>=77.0.0'
       - name: Validate isolated installed wheel
         run: python scripts/validate_wheel.py --cpu-torch
 

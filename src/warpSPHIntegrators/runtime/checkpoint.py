@@ -1,11 +1,15 @@
 """Portable, tensor-only restart files with no arbitrary object deserialization."""
+from os import PathLike
+from pathlib import Path
+from stat import S_IMODE
+from tempfile import NamedTemporaryFile
+
 import torch
 
 from warpSPHIntegrators.state.history import HistoryEntry, StepHistory
 from warpSPHIntegrators.state.specs import StageResult
 from warpSPHIntegrators.adapters.tensor import TensorState, _TensorUpdate
 from warpSPHIntegrators.runtime.run import RunCheckpoint
-from warpSPHIntegrators.state.ownership import snapshot_state
 
 _FORMAT = 'warpSPHIntegrators.tensor-run.v1'
 
@@ -16,6 +20,7 @@ def save_checkpoint(checkpoint, path):
     General protocol systems use in-memory RunCheckpoint or application-owned
     serialization. RHS functions, solver options, events and transactions must be
     supplied again on restart. Files contain only tensors and primitive metadata.
+    Filesystem destinations are replaced after serialization succeeds.
     """
     def state(value):
         if value is None:
@@ -39,7 +44,7 @@ def save_checkpoint(checkpoint, path):
         if isinstance(value,(tuple,list)):return type(value)(context(v) for v in value)
         if isinstance(value,dict) and all(type(k) is str for k in value):
             return {k:context(v) for k,v in value.items()}
-        raise TypeError('Portable history context must contain only tensors and primitive metadata')
+        raise TypeError('Portable checkpoint metadata must contain only tensors and primitive values')
 
     payload = dict(format=_FORMAT, scheme=checkpoint.scheme, state=state(checkpoint.state),
         history=[dict(t=e.t, dt=e.dt, stage=stage(e.update,e.aux), state=state(e.state))
@@ -47,8 +52,26 @@ def save_checkpoint(checkpoint, path):
         history_context=context(checkpoint.history.context),
         prior=None if checkpoint.prior_step is None else stage(checkpoint.prior_step.update,checkpoint.prior_step.aux),
         last_dt=checkpoint.last_dt, next_dt=checkpoint.next_dt,
-        configuration=snapshot_state(checkpoint.configuration,detach=True))
-    torch.save(payload,path)
+        configuration=context(checkpoint.configuration))
+    if not isinstance(path, (str, PathLike)):
+        torch.save(payload, path)
+        return
+
+    target = Path(path).resolve()
+    handle = NamedTemporaryFile(dir=target.parent, prefix='.checkpoint-', delete=False)
+    temporary = Path(handle.name)
+    try:
+        with handle:
+            torch.save(payload, handle)
+        try:
+            mode = S_IMODE(target.stat().st_mode)
+        except FileNotFoundError:
+            pass
+        else:
+            temporary.chmod(mode)
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def load_checkpoint(path, *, map_location=None):

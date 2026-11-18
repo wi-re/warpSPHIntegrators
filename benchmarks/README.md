@@ -13,9 +13,9 @@ python benchmarks/tvd_classifier.py --help
 |---|---|
 | `adaptive_benchmark.py` | Caller-driven adaptive helpers and estimates |
 | `blockrk_benchmark.py` | Historical two-stage coupled numerical comparisons |
-| `implicit_scale.py` | Phase 6 isolated-process DOF, warm-start, preconditioner, timing and native-memory scale gate |
+| `implicit_scale.py` | Registered collocation scale gate covering DOF, warm starts, preconditioning, timing and native memory in isolated processes |
 | `implicit_scale.py --spatial`, `spatial_preconditioners.py` | Sparse reference/ILU and shifted spatial solve follow-up |
-| `implicit_scale.py --spatial --registered --selected-only` | Actual s=3 registration gate, direct reference and preferred shifted ILU with companion work |
+| `implicit_scale.py --spatial --selected-only` | Registered s=3 drivers with companion work, direct reference and preferred shifted ILU |
 | `firk_registration.py` | Known oscillator/cubic-decay accuracy and measured RHS/Krylov work for s=2/3 |
 | `structural_modes.py` | Coupled-mass generalized-alpha prototype: modal energy/phase, Newmark parity, order, spectral radius and source controls |
 | `generalized_alpha.py` | Package driver versus independent structural reference: accepted acceleration, modal energy, resolved order and directly counted RHS/GMRES work |
@@ -36,8 +36,7 @@ Gallery scripts locate `docs/assets` relative to their own file, so launching
 outside the checkout does not redirect figures. `step_reuse_convergence.py --plot`
 uses the caller's requested output path. Running gallery scripts can overwrite
 tracked figures; review those changes. Record environment, hardware, size,
-tolerances and command with new benchmark conclusions. Historical records live
-under [numerical research](../docs/research/integrators/notes-index.md).
+tolerances and command with new benchmark conclusions.
 
 `expanded_rk_backend.py` measures 54 qualified source-expanded RK maps on known reaction/spiral-heat problems and screens canonical coefficients against the fixed tableaus. Full-stage storage is retained.
 

@@ -38,12 +38,13 @@ def test_collocation_source_and_order_identities(family,stages):
     if family=='gauss':
         assert np.allclose(np.diag(tab.b)@tab.a+tab.a.T@np.diag(tab.b),np.outer(tab.b,tab.b),atol=2e-14)
         assert np.allclose(tab.a+tab.a[::-1,::-1],tab.b[None,:],atol=2e-14)
+        np.testing.assert_allclose(tab.c+tab.c[::-1],1.,atol=2e-14,rtol=0)
     else:assert np.array_equal(tab.a[-1],tab.b)
     with pytest.raises(ValueError):tab.a[0,0]=0
 
 
 @pytest.mark.parametrize('family',['gauss','radau'])
-@pytest.mark.parametrize('stages',[4,5,7,9])
+@pytest.mark.parametrize('stages',[3,4,5,7,9])
 def test_propagated_linear_order_and_stability(family,stages):
     method=Collocation(family,stages);tab=method.tableau
     coefficient=np.ones(stages)

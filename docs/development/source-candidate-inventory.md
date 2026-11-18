@@ -101,7 +101,7 @@ other high-order fixed maps.
 
 **Anas5 / FRK65 remain deferred.** Their parameter-dependent coefficients require
 an explicit runtime parameter/step contract. They are not completed by adding
-another fixed tableau. The [order-5 source record](../research/integrators/notes-3-26.md)
+another fixed tableau. The [order-5 source record](numerical-qualifications.md#ssp-and-explicit-source-qualifications)
 retains their original screening, alongside pRRK as an example of a deliberately
 parameterized driver.
 
@@ -113,4 +113,4 @@ Forward Euler on the combined RHS; ARS222/232 share an implicit map while their
 additive pairs differ. SDIRK22 remains excluded because its algorithm constructor
 returns Trapezoid despite a separately stored tableau. Source-specific node,
 weight and estimator corrections remain in the [method ledger](../plans/method-dispositions.md)
-and [numbered numerical records](../research/integrators/notes-index.md).
+and [numbered numerical records](numerical-qualifications.md).

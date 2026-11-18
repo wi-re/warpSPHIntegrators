@@ -651,5 +651,3 @@ register, so they live alongside the registry (see the numerical record).
 (reuse orders), `tests/test_tvd.py` (the table above),
 `tests/test_embedded.py` (embedded-pair rates), `tests/test_hamiltonian.py`
 (energy drift on the oscillator).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

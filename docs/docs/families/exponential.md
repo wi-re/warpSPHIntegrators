@@ -56,7 +56,7 @@ On the known nonlinear reaction–diffusion demo at 1,024 entries and h=.1,
 ETDRK2/3/4 errors are 6.36e-4 / 4.51e-6 / 4.34e-8, with times
 .371/.741/.966 seconds on the measured CPU. The existing ETD2RK reaches the same
 second-order result faster; higher order is an accuracy option.
-[Measurements and qualifications](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/exponential-validation.md)
+[Independent exponential source controls](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave11/exponential.json)
 include source failures: pinned EPIRK5s3 misses order five, so it is unavailable,
 and HochOst4 uses the qualified cached formula.
 

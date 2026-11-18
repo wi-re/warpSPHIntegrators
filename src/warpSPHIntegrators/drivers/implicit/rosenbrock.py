@@ -1,4 +1,4 @@
-"""Rosenbrock-W driver: ROS3P (docs/research/integrators/notes-3-14.md, Phase 7).
+"""Rosenbrock-W driver: ROS3P (historical NOTES §3.14, Phase 7).
 
 A **Rosenbrock-W** (implicit-explicit, linearly-implicit) one-step method for
 **semilinear** right-hand sides ``f = L·y + N``. Unlike the DIRK/BDF drivers
@@ -97,7 +97,7 @@ import torch
 from torch.profiler import record_function
 
 from warpSPHIntegrators.state.fields import flatten_integrated, get_reference_state, integrated_field_names, unflatten_integrated
-from warpSPHIntegrators.solvers.krylov import gmres, jvp_matvec, fd_matvec, _state_requires_grad
+from warpSPHIntegrators.solvers.krylov import gmres, jvp_matvec, fd_matvec, _state_requires_grad, _default_ft_eps, _linear_map_reattach
 from warpSPHIntegrators.adapters.rhs import resolve
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 from warpSPHIntegrators.solvers.nonlinear import SolveDiagnostics
@@ -114,43 +114,6 @@ _G31 = -_GAMMA
 _G32 = 0.5 - 2.0 * _GAMMA                            # == _GAMMA_ROW[2]
 _B = (2.0 / 3.0, 0.0, 1.0 / 3.0)                     # propagated weights
 # Embedded error y^{n+1} - y_hat = tau*sum (b_i - b_hat_i) K_i = tau (K1 - K2)/3.
-
-
-def _default_ft_eps(tn: float, dt: float, dtype) -> float:
-    """Forward-difference step for dF/dt: ``machine_eps^(1/3) * max(1, |dt|)``.
-
-    Scaled by the step, not the absolute time (``tn`` is accepted for a stable
-    call signature but deliberately unused): a time that is independent of ``tn``
-    is what makes the probe time ``tn + eps`` translate by exactly ``dt`` from step
-    to step -- the stage-time-shift invariant the generic driver tests check. A
-    fixed small step is also the right FD scale for a derivative with respect to
-    the time argument.
-    """
-    eps_machine = torch.finfo(dtype).eps
-    return float(eps_machine ** (1.0 / 3.0)) * max(1.0, abs(dt))
-
-
-# --------------------------------------------------------------------------- #
-# Differentiable re-attachment of a frozen linear map                          #
-# --------------------------------------------------------------------------- #
-
-def _linear_map_reattach(x_g, value, transpose_action):
-    """Re-attach the value of a *frozen* linear map ``L x`` to the autograd tape.
-
-    ``x_g`` is the (differentiable) input, ``value`` is the detached forward value
-    of ``L x_g``, and ``transpose_action`` answers ``v -> L^T v``. The returned
-    tensor has the exact value ``value`` and the adjoint gradient ``d/dx_g = L^T``
-    (the map is a constant, so its derivative is itself, not a Hessian). This is
-    the linear-solve / frozen-operator analogue of ``jfnk._implicit_diff_reattach``.
-    """
-    out = value + (x_g - x_g.detach())
-
-    def hook(grad):
-        with torch.no_grad():
-            return transpose_action(grad)
-
-    out.register_hook(hook)
-    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -289,7 +252,7 @@ def integrateROS3P(state, dt, f, *args, **kwargs) -> IntegrationResult:
 
             # The time derivative dF/dt(tn, un).
             if f_t == 'fd':
-                eps_t = ft_eps if ft_eps is not None else _default_ft_eps(tn, dt, dtype)
+                eps_t = ft_eps if ft_eps is not None else _default_ft_eps(dt, dtype)
                 fte_flat, _, _, _ = f_flat(y_flat, tn + eps_t, combined_counted)
                 ft_flat = (fte_flat - f1_flat) / eps_t
             else:
@@ -451,7 +414,7 @@ def _attach_grad(state, tn, dt, combined, resolved, w, f_t, ft_eps,
     yn_g = flatten_integrated(state)
     f1_g = f_flat_g(yn_g, tn)
     if f_t == 'fd':
-        eps_t = ft_eps if ft_eps is not None else _default_ft_eps(tn, dt, dtype)
+        eps_t = ft_eps if ft_eps is not None else _default_ft_eps(dt, dtype)
         fte_g = f_flat_g(yn_g, tn + eps_t)
         ft_g = (fte_g - f1_g) / eps_t
     else:

@@ -21,10 +21,8 @@ from warpSPHIntegrators.solvers.nonlinear import SolveDiagnostics
 
 from warpSPHIntegrators.state.lifecycle import initializeSystem, finalizeSystem, updateStep, reject_prior_step, split_return
 
-from warpSPHIntegrators.drivers.exponential.legacy import _arnoldi, _linear_map_reattach
-
-
-from warpSPHIntegrators.solvers.matrix_functions import operator_function
+from warpSPHIntegrators.solvers.krylov import _linear_map_reattach
+from warpSPHIntegrators.solvers.matrix_functions import _arnoldi, operator_function
 from warpSPHIntegrators.schemes.families.exponential_rk import ExponentialQuadrature, SEMILINEAR
 
 def step(self,state,dt,f,*args,f_t=None,ft_eps=None,**kwargs):

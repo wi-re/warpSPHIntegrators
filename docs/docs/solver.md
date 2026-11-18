@@ -134,9 +134,9 @@ They remain opt-in: the measured transient cases show no consistent gain, and a
 warm guess can cost more than a cold solve. The local stage-block approximation
 passes reaction cases but fails the original diffusion scale gate. Shifted spatial
 solves subsequently qualified fixed s=3 registrations, and real Schur spatial
-preconditioning supports the parameterized stages 2–9 backend. See the
-[scale evidence](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/phase6-validation.md)
-and [higher-stage qualification](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/higher-collocation-validation.md).
+preconditioning supports the parameterized stages 2–9 backend.
+[the spatial benchmark](https://github.com/wi-re/warpSPHIntegrators/blob/main/benchmarks/implicit_scale.py)
+and [the higher-stage source fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave9/higher_stages.json).
 
 ## Spatial solves for coupled stages
 
@@ -165,10 +165,10 @@ result = get_scheme('Radau IIA s=2')(
 assert result.step_status.tolerance_converged
 ```
 
-The [spatial follow-up](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/spatial-followup-validation.md)
-compares direct sparse LU, ILU and shifted spatial solves on the unchanged
-reaction/diffusion gate. Its passing 1D result does not establish a generic
-unstructured SPH preconditioner or remove the method-specific companion/source gates.
+The spatial benchmark compares direct sparse LU, ILU and shifted spatial solves
+on reaction and one-dimensional diffusion. Applications supply and qualify
+their own unstructured SPH spatial operators.
+[Benchmark driver](https://github.com/wi-re/warpSPHIntegrators/blob/main/benchmarks/implicit_scale.py)
 
 ## Adaptive step control
 

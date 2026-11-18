@@ -49,6 +49,10 @@ python scripts/validate_test_gate.py --mode shards --workers 2 --parallel-shards
 ```
 
 Logs, JUnit results and environment/timing JSON go under `.tmp/test-gate/`.
+The report fingerprints the checkout files, including numerical fixtures and
+examples, and records the imported source version and installed metadata
+version separately. The gate requires a checkout import and uses its own
+pytest arguments. An interrupted run leaves a report marked as running.
 To compare shard coverage with a saved full gate, use separate output directories:
 
 ```bash
@@ -57,11 +61,8 @@ python scripts/validate_test_gate.py --mode shards --workers 2 --parallel-shards
   --compare-full .tmp/full/full.xml --output-dir .tmp/shards
 ```
 
-The current validation record (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`)
-links the dated full CPU and installed-wheel reports, with commands, versions
-and scope. Retain the report fingerprint when reusing a gate. Timings are local
-measurements rather than promised CI durations; concurrent shards share host
-resources.
+Retain the report fingerprint when reusing a gate. Local timings depend on the
+machine and concurrent workload.
 
 For a targeted development run, limit nested threads explicitly:
 
@@ -118,7 +119,7 @@ state tags, hooks, clocks and stage data, qualify direct steps and the intended
 run/restart path, and retain no-order/no-estimate boundaries where appropriate.
 Run callbacks must accept forwarded step options such as history. Custom systems
 use application serialization; in-memory continuation does not establish portable
-TensorState checkpoint support. See the [consumer qualification](docs/development/consumer-map-qualification-2026-10-23.md).
+TensorState checkpoint support. See the [application mechanics maps](docs/docs/function-maps.md#application-mechanics-maps).
 
 ## Documentation and migration checks
 
@@ -157,26 +158,29 @@ in a fresh environment outside the checkout before publishing; the
 editable checkout is not evidence of wheel correctness. CI exercises a fresh dependency install. Offline local validation can use
 `--reuse-dependencies`: it shares numerical dependencies but still installs the
 project wheel into a separate venv and checks every module's import location and
-installed version. It also runs the custom consumer-map tests against the
-installed factories, including in-memory continuation and the portable-save
-boundary. The wheel must contain the configured `license.md` bytes and no stale
+installed version. It records the import path and the results of the installed
+evaluation-resource and custom consumer-map tests, including in-memory continuation
+and the portable-save boundary. The wheel must contain the configured `license.md` bytes and no stale
 modules from an earlier build. This does not establish minimum numerical
 dependency versions. Publishing is a separate action from creating commits and
 running checks.
 
 Keep changes in Unreleased until an actual release is prepared. Confirm
 `pyproject.toml`, package `__version__`, installed metadata and wheel metadata
-agree, review the complete source/consumer commit set, then explicitly authorize
-publication. `scripts/publish_pypi.sh` builds and uploads; it is not a dry-run
-validation command. Do not run it as a substitute for the checks above.
+agree, and review the source and consumer commit set. Use
+`bash scripts/publish_pypi.sh --build-only` to build and check a fresh wheel and
+source distribution under `.tmp/`. Add `--no-isolation` to use dependencies
+already installed in the current environment. An invocation without
+`--build-only` uploads the newly built artifacts and requires explicit
+publication authorization.
 
 `.tmp` contains preserved local probes and generated validation output and is
 ignored after durable oracles were promoted. `literature/` is a local source cache;
 keep citations and revisions tracked. `dist/`, caches and generated site output
 are disposable build artifacts, not coefficient provenance.
 
-Keep raw gate receipts, chronological worklogs and cleanup reports outside the
-source tree. Use `.tmp/` for new local output and the shared development workspace
-for retained evidence. Commit notebooks without execution outputs. Keep method
-provenance and independent numerical regressions, and test supported implementations
-instead of retaining a separate suite for each prototype milestone.
+Keep raw gate receipts, chronological worklogs, cleanup reports and exploratory
+plots in ignored `.tmp/` or in the shared development workspace. Commit
+notebooks without execution outputs or saved widget state. Keep numerical
+fixtures used by tests or reproduction tools, published figures, and durable
+method provenance in the repository.

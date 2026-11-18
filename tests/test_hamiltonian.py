@@ -1,6 +1,6 @@
 """Symplecticity: which schemes conserve energy over long runs, and which drift.
 
-This is what the `dissipation` flag on `IntegrationScheme` is *for*. docs/research/integrators/baseline-audit-2026-08-05.md 2.13
+This is what the `dissipation` flag on `IntegrationScheme` is *for*. historical integrator baseline audit 2.13
 observed that the flag was copy-pasted and self-inconsistent (symplecticEuler was True
 while leapFrog was False; PEFRL was False while VEFRL was True) and that nothing read
 it. It now has one precise meaning -- "the energy error on a Hamiltonian problem grows

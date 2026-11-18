@@ -11,31 +11,31 @@ even where their original primary-source revision is not yet pinned.
 Parameterized physical splitting factories and the dense linear flow added in
 execution Phase 7 are outside the fixed registration ledger. Their contracts,
 Yoshida coefficient source and toy validation are recorded in
-[the Phase 7 record](../development/phase7-foundation-validation.md).
+[the Phase 7 record](../development/numerical-qualifications.md#physical-splitting).
 The Phase 8 `GeneralizedAlpha(rho_inf)` factory is also outside that fixed ledger;
 its classical parameter source, accepted acceleration, structural consumer and
-numerical/work gates are recorded in [the driver validation](../development/generalized-alpha-validation.md).
+numerical/work gates are recorded in [the driver validation](../development/numerical-qualifications.md#generalized-alpha).
 The `Collocation(family, stages)` factory extends Gauss/Radau stages 2–9 outside
 the fixed ledger. Its pinned coefficient/step oracle and Schur spatial backend
-are recorded in [the higher-stage validation](../development/higher-collocation-validation.md).
+are recorded in [the higher-stage validation](../development/numerical-qualifications.md#parameterized-collocation).
 `VariableAdams` supplies order-3/4/5 AB/ABM outside the fixed catalog, with
-[variable-history evidence](../development/variable-adams-validation.md).
+[variable-history evidence](../development/numerical-qualifications.md#variable-step-adams).
 Fixed classical AB5/AM5 PECE, MEBDF2 and CNLF2 are registered wave-10 additions.
 `StabilizedRK` binds RKL1/2 and RKG1/2 outside the fixed catalog, with
-[source/time/scale and lifecycle evidence](../development/stabilized-backend-validation.md).
+[source/time/scale and lifecycle evidence](../development/numerical-qualifications.md#stabilized-legendre-and-gegenbauer).
 `Nystrom` supplies fourteen qualified mechanics configurations with component
-quadratures and [source/order/thermal evidence](../development/nystrom-backend-validation.md).
+quadratures and [source/order/thermal evidence](../development/numerical-qualifications.md#nyström).
 The pinned RKN4 candidate is excluded for its velocity-order limitation and
 restricted equivalence. ImprovedNystrom supplies corrected startup and owned
-warm history with [source and numerical qualifications](../development/improved-nystrom-validation.md).
+warm history with [source and numerical qualifications](../development/numerical-qualifications.md#improved-nyström).
 
-`NDF` supplies fixed target orders 1–5 with [difference-state/source/consumer evidence](../development/ndf-backend-validation.md). Its fifth-order constant-step main map equals BDF5; its variable history and policy are distinct. `AdaptiveNDF` adds [accepted-order selection](../development/adaptive-ndf-validation.md) with explicit package policies. Full upstream QNDF rejection/discontinuity semantics remain separate.
+`NDF` supplies fixed target orders 1–5 with [difference-state/source/consumer evidence](../development/numerical-qualifications.md#ndf). Its fifth-order constant-step main map equals BDF5; its variable history and policy are distinct. `AdaptiveNDF` adds [accepted-order selection](../development/numerical-qualifications.md#adaptive-ndf) with explicit package policies. Full upstream QNDF rejection/discontinuity semantics remain separate.
 
-`Extrapolation` supplies twelve fixed-target Euler/midpoint configurations with [source/quantity/work evidence](../development/extrapolation-validation.md). Both order-two main maps equal explicit midpoint and remain outside fixed registration.
+`Extrapolation` supplies twelve fixed-target Euler/midpoint configurations with [source/quantity/work evidence](../development/numerical-qualifications.md#extrapolation). Both order-two main maps equal explicit midpoint and remain outside fixed registration.
 
-`AlgorithmSwitch` supplies [owned history and accepted-control selection](../development/algorithm-switch-validation.md), with cold transitions and explicit differences from upstream cache transfer.
+`AlgorithmSwitch` supplies [owned history and accepted-control selection](../development/numerical-qualifications.md#algorithm-switching), with cold transitions and explicit differences from upstream cache transfer.
 
-`FunctionMap` supplies [explicit complete-state transitions](../development/function-map-validation.md); the source scaled convention is an explicit map wrapper, with no overloaded rate/map flag.
+`FunctionMap` supplies [explicit complete-state transitions](../docs/function-maps.md#source-qualification); the source scaled convention is an explicit map wrapper, with no overloaded rate/map flag.
 
 ## Source pin and transformations
 
@@ -62,7 +62,7 @@ explicitly marked awaiting verification, not assigned the expansion source pin.
   estimates; their source estimators need supported constructions, not guessed weights.
 - Wave 8 uses pure implicit tableaus. Kvaerno node corrections, row-sum abscissae,
   low-precision source coefficients, Cash4/SFSDIRK weight adjustments and embedded
-  conventions are detailed in [section 3.28](../research/integrators/notes-3-28.md).
+  conventions are detailed in [section 3.28](../development/numerical-qualifications.md#dirk-source-qualifications).
 - Working/FSAL/companion stages are retained on the ordinary driver; low-storage
   source provenance does not imply reduced allocations here.
 - ARS222 and ARS232 share an implicit map; their identifiers remain public.
@@ -73,148 +73,148 @@ explicitly marked awaiting verification, not assigned the expansion source pin.
 
 | Method | Wave | Local callable/source | Evidence |
 |---|---:|---|---|
-| Forward Euler | baseline | [`forwardEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Midpoint | baseline | [`midpoint`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Heun's Method (2nd order) | baseline | [`heunsMethod`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Ralston's Method (2nd order) | baseline | [`ralston`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| RK3 | baseline | [`RK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Heun's Method (3rd order) | baseline | [`Heun3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Ralston's Method (3rd order) | baseline | [`ralston3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Wray's Method (3rd order) | baseline | [`Wray3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| SSP RK3 | baseline | [`SSPRK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| SSPRK(10,4) | baseline | [`SSPRK104`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| SSPRK53 | 1 | [`SSPRK53`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| SSPRK63 | 1 | [`SSPRK63`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| SSPRK73 | 1 | [`SSPRK73`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| SSPRK83 | 1 | [`SSPRK83`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| SSPRK54 | 1 | [`SSPRK54`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| KYKSSPRK42 | 1 | [`KYKSSPRK42`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| KYK2014DGSSPRK_3S2 | 1 | [`KYK2014DGSSPRK_3S2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-21.md) |
-| SSPRK43 | 2 | [`SSPRK43`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-22.md) |
-| SSPRK432 | 2 | [`SSPRK432`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-22.md) |
-| SSPRK932 | 2 | [`SSPRK932`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-22.md) |
-| SSPRK53_2N1 | 5 | [`SSPRK53_2N1`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-25.md) |
-| SSPRK53_2N2 | 5 | [`SSPRK53_2N2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-25.md) |
-| SSPRK53_H | 5 | [`SSPRK53_H`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-25.md) |
-| RK4 | baseline | [`RK4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| RK4 (alternative) | baseline | [`RK4alt`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Nystrom 5th order | baseline | [`Nystrom5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Bogacki-Shampine 3(2) | baseline | [`BogackiShampine`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Dormand-Prince 5(4) | baseline | [`DormandPrince`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Cash-Karp 5(4) | baseline | [`CashKarp`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Tsit5 5(4) | 6 | [`Tsit5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| OwrenZen3 3(2) | 6 | [`OwrenZen3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| OwrenZen4 4(3) | 6 | [`OwrenZen4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| OwrenZen5 5(4) | 6 | [`OwrenZen5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| BS5 5(4) | 6 | [`BS5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| Stepanov5 5(4) | 6 | [`Stepanov5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| Alshina2 2(1) | 6 | [`Alshina2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| Alshina3 | 6 | [`Alshina3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| Alshina6 | 6 | [`Alshina6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| MSRK5 | 6 | [`MSRK5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| MSRK6 | 6 | [`MSRK6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| SIR54 | 6 | [`SIR54`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| Ralston4 | 6 | [`Ralston4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| RKO65 | 6 | [`RKO65`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| RKM | 6 | [`RKM`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| PSRK4p7q6 | 6 | [`PSRK4p7q6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| PSRK3p6q5 | 6 | [`PSRK3p6q5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| PSRK3p5q4 | 6 | [`PSRK3p5q4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-26.md) |
-| Vern6 6(5) | 7 | [`Vern6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Vern7 7(6) | 7 | [`Vern7`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Vern8 8(7) | 7 | [`Vern8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Vern9 9(8) | 7 | [`Vern9`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| RKV76IIa 7(6) | 7 | [`RKV76IIa`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| TanYam7 7(6) | 7 | [`TanYam7`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| TsitPap8 8(7) | 7 | [`TsitPap8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| DP8 | 7 | [`DP8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Feagin10 | 7 | [`Feagin10`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Feagin12 | 7 | [`Feagin12`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Feagin14 | 7 | [`Feagin14`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-27.md) |
-| Leap Frog | baseline | [`leapFrog`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Symplectic Euler | baseline | [`symplecticEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Velocity Verlet | baseline | [`velocityVerlet`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| PEFRL | baseline | [`PEFRL`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| VEFRL | baseline | [`VEFRL`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| EPEC | baseline | [`midpoint`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| EPEC Modified | baseline | [`heunsMethod`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| TVD RK3 | baseline | [`TVDRK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| TVD RK2 | baseline | [`TVDRK2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Semi-Implicit Euler | baseline | [`<lambda>`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Explicit Euler | baseline | [`<lambda>`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Backward Euler (implicit) | baseline | [`backwardEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Implicit Midpoint | baseline | [`implicitMidpoint`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Trapezoidal (Crank-Nicolson) | baseline | [`trapezoidal`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| SDIRK2 | baseline | [`SDIRK2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| TR-BDF2 | baseline | [`TRBDF2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| ESDIRK3(2)4L[2]SA | baseline | [`ESDIRK324L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| ESDIRK4(3)6L[2]SA | baseline | [`ESDIRK436L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Kvaerno3 | 8 | [`Kvaerno3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| Kvaerno4 | 8 | [`Kvaerno4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| Kvaerno5 | 8 | [`Kvaerno5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| KenCarp3 | 8 | [`KenCarp3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| KenCarp4 | 8 | [`KenCarp4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| KenCarp47 | 8 | [`KenCarp47`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| KenCarp5 | 8 | [`KenCarp5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| KenCarp58 | 8 | [`KenCarp58`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ESDIRK3(2)5L[2]SA | 8 | [`ESDIRK325L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ESDIRK4(3)6L[2]SA2 | 8 | [`ESDIRK436L2SA2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ESDIRK4(3)7L[2]SA | 8 | [`ESDIRK437L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ESDIRK5(4)7L[2]SA2 | 8 | [`ESDIRK547L2SA2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ESDIRK5(4)I8L[2]SA | 8 | [`ESDIRK54I8L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ESDIRK6(5)9L[2]SA | 8 | [`ESDIRK659L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| SSPSDIRK2 | 8 | [`SSPSDIRK2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ARS222 | 8 | [`ARS222`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ARS232 | 8 | [`ARS232`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ARS343 | 8 | [`ARS343`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| ARS443 | 8 | [`ARS443`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| BHR553 | 8 | [`BHR553`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| Cash4 | 8 | [`Cash4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| CFNLIRK3 | 8 | [`CFNLIRK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| Hairer4 | 8 | [`Hairer4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| Hairer42 | 8 | [`Hairer42`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| SFSDIRK4 | 8 | [`SFSDIRK4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| SFSDIRK5 | 8 | [`SFSDIRK5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| SFSDIRK6 | 8 | [`SFSDIRK6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| SFSDIRK7 | 8 | [`SFSDIRK7`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| SFSDIRK8 | 8 | [`SFSDIRK8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-28.md) |
-| Gauss-Legendre 2 | baseline | [`gaussLegendre2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Radau IIA s=2 | baseline | [`radauIia2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Gauss-Legendre 3 | 9 (first batch) | [`gaussLegendre3`](../../src/warpSPHIntegrators/drivers/implicit/coupled.py) | [validation](../development/phase8-wave9-validation.md) |
-| Radau IIA s=3 | 9 (first batch) | [`radauIia3`](../../src/warpSPHIntegrators/drivers/implicit/coupled.py) | [validation](../development/phase8-wave9-validation.md) |
-| ARK3(2)4L[2]SA | baseline | [`ARK324L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| ARK4(3)6L[2]SA | baseline | [`ARK436L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Newmark | baseline | [`newmark`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| BDF1 | baseline | [`BDF1`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| BDF2 | baseline | [`BDF2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| BDF3 | baseline | [`BDF3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| BDF4 | baseline | [`BDF4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| BDF5 | baseline | [`BDF5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| IMEX Euler | baseline | [`IMEXEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| SBDF2 | baseline | [`SBDF2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| SBDF3 | baseline | [`SBDF3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| CNAB2 | baseline | [`CNAB2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| CNLF2 | 10 | [`CNLF2`](../../src/warpSPHIntegrators/drivers/history/imex.py) | [validation](../development/implicit-extensions-validation.md) |
-| MEBDF2 | 10 | [`MEBDF2`](../../src/warpSPHIntegrators/schemes/definitions/dirk.py) | [validation](../development/implicit-extensions-validation.md) |
-| Adams-Bashforth 2 | baseline | [`AB2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth 3 | baseline | [`AB3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth 4 | baseline | [`AB4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth 5 | baseline | [`AB5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth-Moulton 2 (PECE) | baseline | [`ABM2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth-Moulton 3 (PECE) | baseline | [`ABM3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth-Moulton 4 (PECE) | baseline | [`ABM4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Bashforth-Moulton 5 (PECE) | 10 | [`ABM5`](../../src/warpSPHIntegrators/drivers/history/adams.py) | [validation](../development/variable-adams-validation.md) |
-| SSPRKMSVS32 | 3 | [`SSPRKMSVS32`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-23.md) |
-| SSPRKMSVS43 | 3 | [`SSPRKMSVS43`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-3-23.md) |
-| Adams-Moulton 2 (implicit) | baseline | [`AM2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Moulton 3 (implicit) | baseline | [`AM3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| Adams-Moulton 4 (implicit) | baseline | [`AM4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| RKC1 | baseline | [`RKC1`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| RKC2 | baseline | [`RKC2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| RKL2 | baseline | [`RKL2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| ROS3P | baseline | [`integrateROS3P`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| ETD2RK | baseline | [`integrateETD2RK`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
-| EXPRB32 | baseline | [`integrateEXPRB32`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../research/integrators/notes-index.md) |
+| Forward Euler | baseline | [`forwardEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Midpoint | baseline | [`midpoint`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Heun's Method (2nd order) | baseline | [`heunsMethod`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Ralston's Method (2nd order) | baseline | [`ralston`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| RK3 | baseline | [`RK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Heun's Method (3rd order) | baseline | [`Heun3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Ralston's Method (3rd order) | baseline | [`ralston3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Wray's Method (3rd order) | baseline | [`Wray3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| SSP RK3 | baseline | [`SSPRK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| SSPRK(10,4) | baseline | [`SSPRK104`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| SSPRK53 | 1 | [`SSPRK53`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK63 | 1 | [`SSPRK63`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK73 | 1 | [`SSPRK73`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK83 | 1 | [`SSPRK83`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK54 | 1 | [`SSPRK54`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| KYKSSPRK42 | 1 | [`KYKSSPRK42`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| KYK2014DGSSPRK_3S2 | 1 | [`KYK2014DGSSPRK_3S2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK43 | 2 | [`SSPRK43`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_embedded.py) |
+| SSPRK432 | 2 | [`SSPRK432`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_embedded.py) |
+| SSPRK932 | 2 | [`SSPRK932`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_embedded.py) |
+| SSPRK53_2N1 | 5 | [`SSPRK53_2N1`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK53_2N2 | 5 | [`SSPRK53_2N2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| SSPRK53_H | 5 | [`SSPRK53_H`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_tvd.py) |
+| RK4 | baseline | [`RK4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| RK4 (alternative) | baseline | [`RK4alt`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Nystrom 5th order | baseline | [`Nystrom5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Bogacki-Shampine 3(2) | baseline | [`BogackiShampine`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Dormand-Prince 5(4) | baseline | [`DormandPrince`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Cash-Karp 5(4) | baseline | [`CashKarp`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Tsit5 5(4) | 6 | [`Tsit5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| OwrenZen3 3(2) | 6 | [`OwrenZen3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| OwrenZen4 4(3) | 6 | [`OwrenZen4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| OwrenZen5 5(4) | 6 | [`OwrenZen5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| BS5 5(4) | 6 | [`BS5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| Stepanov5 5(4) | 6 | [`Stepanov5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| Alshina2 2(1) | 6 | [`Alshina2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| Alshina3 | 6 | [`Alshina3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| Alshina6 | 6 | [`Alshina6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| MSRK5 | 6 | [`MSRK5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| MSRK6 | 6 | [`MSRK6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| SIR54 | 6 | [`SIR54`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| Ralston4 | 6 | [`Ralston4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| RKO65 | 6 | [`RKO65`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| RKM | 6 | [`RKM`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| PSRK4p7q6 | 6 | [`PSRK4p7q6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| PSRK3p6q5 | 6 | [`PSRK3p6q5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| PSRK3p5q4 | 6 | [`PSRK3p5q4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave6/extract_out.txt) |
+| Vern6 6(5) | 7 | [`Vern6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Vern7 7(6) | 7 | [`Vern7`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Vern8 8(7) | 7 | [`Vern8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Vern9 9(8) | 7 | [`Vern9`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| RKV76IIa 7(6) | 7 | [`RKV76IIa`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| TanYam7 7(6) | 7 | [`TanYam7`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| TsitPap8 8(7) | 7 | [`TsitPap8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| DP8 | 7 | [`DP8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Feagin10 | 7 | [`Feagin10`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Feagin12 | 7 | [`Feagin12`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Feagin14 | 7 | [`Feagin14`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave7/onestep_wave7_out.txt) |
+| Leap Frog | baseline | [`leapFrog`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Symplectic Euler | baseline | [`symplecticEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Velocity Verlet | baseline | [`velocityVerlet`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| PEFRL | baseline | [`PEFRL`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| VEFRL | baseline | [`VEFRL`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| EPEC | baseline | [`midpoint`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| EPEC Modified | baseline | [`heunsMethod`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| TVD RK3 | baseline | [`TVDRK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| TVD RK2 | baseline | [`TVDRK2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Semi-Implicit Euler | baseline | [`<lambda>`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Explicit Euler | baseline | [`<lambda>`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Backward Euler (implicit) | baseline | [`backwardEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Implicit Midpoint | baseline | [`implicitMidpoint`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Trapezoidal (Crank-Nicolson) | baseline | [`trapezoidal`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| SDIRK2 | baseline | [`SDIRK2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| TR-BDF2 | baseline | [`TRBDF2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| ESDIRK3(2)4L[2]SA | baseline | [`ESDIRK324L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| ESDIRK4(3)6L[2]SA | baseline | [`ESDIRK436L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Kvaerno3 | 8 | [`Kvaerno3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| Kvaerno4 | 8 | [`Kvaerno4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| Kvaerno5 | 8 | [`Kvaerno5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| KenCarp3 | 8 | [`KenCarp3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| KenCarp4 | 8 | [`KenCarp4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| KenCarp47 | 8 | [`KenCarp47`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| KenCarp5 | 8 | [`KenCarp5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| KenCarp58 | 8 | [`KenCarp58`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ESDIRK3(2)5L[2]SA | 8 | [`ESDIRK325L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ESDIRK4(3)6L[2]SA2 | 8 | [`ESDIRK436L2SA2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ESDIRK4(3)7L[2]SA | 8 | [`ESDIRK437L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ESDIRK5(4)7L[2]SA2 | 8 | [`ESDIRK547L2SA2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ESDIRK5(4)I8L[2]SA | 8 | [`ESDIRK54I8L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ESDIRK6(5)9L[2]SA | 8 | [`ESDIRK659L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| SSPSDIRK2 | 8 | [`SSPSDIRK2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ARS222 | 8 | [`ARS222`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ARS232 | 8 | [`ARS232`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ARS343 | 8 | [`ARS343`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| ARS443 | 8 | [`ARS443`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| BHR553 | 8 | [`BHR553`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| Cash4 | 8 | [`Cash4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| CFNLIRK3 | 8 | [`CFNLIRK3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| Hairer4 | 8 | [`Hairer4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| Hairer42 | 8 | [`Hairer42`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| SFSDIRK4 | 8 | [`SFSDIRK4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| SFSDIRK5 | 8 | [`SFSDIRK5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| SFSDIRK6 | 8 | [`SFSDIRK6`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| SFSDIRK7 | 8 | [`SFSDIRK7`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| SFSDIRK8 | 8 | [`SFSDIRK8`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../scripts/coefficients/wave8/exact_values.py) |
+| Gauss-Legendre 2 | baseline | [`gaussLegendre2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Radau IIA s=2 | baseline | [`radauIia2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Gauss-Legendre 3 | 9 (first batch) | [`gaussLegendre3`](../../src/warpSPHIntegrators/drivers/implicit/coupled.py) | [validation](../development/numerical-qualifications.md#registered-three-stage-collocation) |
+| Radau IIA s=3 | 9 (first batch) | [`radauIia3`](../../src/warpSPHIntegrators/drivers/implicit/coupled.py) | [validation](../development/numerical-qualifications.md#registered-three-stage-collocation) |
+| ARK3(2)4L[2]SA | baseline | [`ARK324L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| ARK4(3)6L[2]SA | baseline | [`ARK436L2SA`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Newmark | baseline | [`newmark`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| BDF1 | baseline | [`BDF1`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| BDF2 | baseline | [`BDF2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| BDF3 | baseline | [`BDF3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| BDF4 | baseline | [`BDF4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| BDF5 | baseline | [`BDF5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| IMEX Euler | baseline | [`IMEXEuler`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| SBDF2 | baseline | [`SBDF2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| SBDF3 | baseline | [`SBDF3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| CNAB2 | baseline | [`CNAB2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| CNLF2 | 10 | [`CNLF2`](../../src/warpSPHIntegrators/drivers/history/imex.py) | [validation](../development/numerical-qualifications.md#mebdf2-and-cnlf2) |
+| MEBDF2 | 10 | [`MEBDF2`](../../src/warpSPHIntegrators/schemes/definitions/dirk.py) | [validation](../development/numerical-qualifications.md#mebdf2-and-cnlf2) |
+| Adams-Bashforth 2 | baseline | [`AB2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth 3 | baseline | [`AB3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth 4 | baseline | [`AB4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth 5 | baseline | [`AB5`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth-Moulton 2 (PECE) | baseline | [`ABM2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth-Moulton 3 (PECE) | baseline | [`ABM3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth-Moulton 4 (PECE) | baseline | [`ABM4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Bashforth-Moulton 5 (PECE) | 10 | [`ABM5`](../../src/warpSPHIntegrators/drivers/history/adams.py) | [validation](../development/numerical-qualifications.md#variable-step-adams) |
+| SSPRKMSVS32 | 3 | [`SSPRKMSVS32`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_multistep.py) |
+| SSPRKMSVS43 | 3 | [`SSPRKMSVS43`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_multistep.py) |
+| Adams-Moulton 2 (implicit) | baseline | [`AM2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Moulton 3 (implicit) | baseline | [`AM3`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| Adams-Moulton 4 (implicit) | baseline | [`AM4`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| RKC1 | baseline | [`RKC1`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| RKC2 | baseline | [`RKC2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| RKL2 | baseline | [`RKL2`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| ROS3P | baseline | [`integrateROS3P`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| ETD2RK | baseline | [`integrateETD2RK`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
+| EXPRB32 | baseline | [`integrateEXPRB32`](../../src/warpSPHIntegrators/schemes/registry.py) | [record](../../tests/test_convergence.py) |
 
 ## Other dispositions
 
@@ -296,11 +296,11 @@ The [current execution plan](../../REPOSITORY_PLAN.md) owns scheduling.
 
 The Phase 6 three-stage scale limitation was resolved by the spatial backend;
 the s=3 methods are registered and higher stages 2–9 are supplied by a factory.
-See [the first registration](../development/phase8-wave9-validation.md) and
-[higher-stage validation](../development/higher-collocation-validation.md).
+See [the first registration](../development/numerical-qualifications.md#registered-three-stage-collocation) and
+[higher-stage validation](../development/numerical-qualifications.md#parameterized-collocation).
 
-`ExpandedRK` supplies 54 screened main maps and 19 companions from LowStorageRK, outside fixed registration. [The screening record](../development/expanded-rk-validation.md) distinguishes six omitted main methods and one omitted companion from low-storage execution work.
+`ExpandedRK` supplies 54 screened main maps and 19 companions from LowStorageRK, outside fixed registration. [The screening record](../development/numerical-qualifications.md#expanded-runge-kutta) distinguishes six omitted main methods and one omitted companion from low-storage execution work.
 
-`AdaptiveAdams` supplies bounded accepted PECE target orders 3–5, with [source defects, policy and consumer evidence](../development/adaptive-adams-validation.md). Full source order-1–12/FSAL/startup semantics remain distinct.
+`AdaptiveAdams` supplies bounded accepted PECE target orders 3–5, with [source defects, policy and consumer evidence](../development/numerical-qualifications.md#adaptive-adams). Full source order-1–12/FSAL/startup semantics remain distinct.
 
 [The improved-IRKN audit](../development/irkn-source-audit.md) distinguishes broken/missing constant-cache source paths from usable autonomous mutable recurrences with nonautonomous startup limitations. Corrected-history controls are diagnostics, not package implementations.

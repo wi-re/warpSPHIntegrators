@@ -90,7 +90,7 @@ hook receive the derived derivative weights, paired with the s physical RHS
 stages. This enables quantity reconstruction without extra evaluations.
 Copied fields still come from the last evaluated stage; the parameterized
 factories below additionally refresh the physical endpoint.
-See [the before/after audit](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/rkc-clock-validation.md).
+See [the before/after audit](https://github.com/wi-re/warpSPHIntegrators/blob/main/benchmarks/rkc_clock_audit.py).
 
 ## Why not an implicit method? (measured)
 
@@ -156,7 +156,7 @@ the recurrence is not advertised as a low-storage execution path.
 
 Pinned source steps, nonautonomous order, polynomial identities, adaptive/restart,
 lifecycle/gradient checks and known diffusion consumers are recorded in
-[the backend validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/stabilized-backend-validation.md).
+[the source step fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave11/stabilized.json).
 
 ## ROCK, stabilized explicit RK and monotone Chebyshev factories
 
@@ -235,7 +235,7 @@ rapidly. ROCK4 leaves more of it unresolved at this macro step despite its
 higher formal order: stability does not mean strong damping. ROCK2/SERK2 meet
 the tested 1e-6 target with substantially less work than stability-limited RK4;
 this is a known-problem comparison, not an equal-error or general speed ranking.
-See [source, stability and consumer evidence](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/orthogonal-validation.md).
+See [the source and stability fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave11/orthogonal_stabilized.json).
 
 ## References for the fixed entries
 
@@ -244,5 +244,3 @@ See [source, stability and consumer evidence](https://github.com/wi-re/warpSPHIn
 
 **Tests:** `tests/test_rkc.py` (order, stability-interval endpoints, odd-stage
 damping, the $s$-clamping and `lambda_max` selection).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

@@ -454,14 +454,9 @@ Other understood consumers exercise different reasons to choose a backend:
 | Manufactured reaction–diffusion, $N=1024$, $h=.1$ | ETDRK2/3/4 errors $6.36\times10^{-4}$ / $4.51\times10^{-6}$ / $4.34\times10^{-8}$ | Higher order improves accuracy on this known problem; the existing ETD2RK is faster at its larger error, so these are not equal-error timings |
 | Reaction–diffusion scale gate, $N=64,256,1024$, Gauss/Radau stages 3/4/5/7/9 | All 60 cases pass with at most 10 Krylov iterations and 167.4 MiB additional peak RSS | Schur/shifted spatial preconditioning makes these particular coupled solves practical; this is not an unstructured SPH scaling result |
 
-The underlying records cover
-[expanded RK](docs/development/expanded-rk-validation.md),
-[extrapolation](docs/development/extrapolation-validation.md),
-[method switching](docs/development/algorithm-switch-validation.md), and
-[higher collocation](docs/development/higher-collocation-validation.md).
-They report their own grids, accuracy measures and source qualifications.
-Compare work at the accuracy your application needs; RHS counts, Krylov actions,
-allocations and wall time measure different costs.
+Compare work at the accuracy your application needs. RHS counts, Krylov
+actions, allocations and wall time measure different costs.
+[Benchmark drivers](benchmarks/README.md)
 
 ## Supported integrators
 
@@ -738,10 +733,9 @@ serialization. Dense output and event localization are method-dependent.
 
 Current gates include source/forced-time order checks, nonlinear geometric tests,
 parameter/state gradients, lifecycle ownership, adaptive rollback, portable
-restart and installed-wheel smoke tests. The current CPU and wheel qualification (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/repository-cleanup-batch5-2026-10-23.md`)
-records the suite counts, environment and tested scope. That evidence does not establish
-native Warp buffers, universal SPH conservation, or a preconditioner for every
-large operator.
+restart and installed-wheel smoke tests. The
+[contributor guide](CONTRIBUTING.md#validation-and-multicore-execution)
+documents how to run them.
 
 ## Interactive browser laboratory
 
@@ -766,9 +760,7 @@ Serve locally with `cd web && npm run dev`. See the
   and [benchmarks](benchmarks/README.md).
 - [Contributor instructions](CONTRIBUTING.md): environment, multicore tests,
   registration, coefficient provenance and release checks.
-- [Current execution plan](REPOSITORY_PLAN.md),
-  [developer index](docs/development/README.md), and
-  [numerical evidence index](docs/research/integrators/notes-index.md).
+- [Current execution plan](REPOSITORY_PLAN.md) and [developer index](docs/development/README.md).
 
 ## License and citation
 

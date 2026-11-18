@@ -1,9 +1,4 @@
-# Backend backlog decisions and bounded experiments
-
-This closes the Phase 8 **candidate review**, with explicit implemented,
-equivalent, prototype, excluded and deferred outcomes. It does not claim that
-all upstream algorithms/controllers were ported. The remaining production
-projects below are backend work; none is waiting for a frontend or PESPH case.
+# Backend decisions and bounded experiments
 
 [Individual source outcomes](../../scripts/coefficients/final-backlog/audit.json)
 cover 35 candidates with source hashes, reasons and revisit conditions.
@@ -46,7 +41,7 @@ contract before production W-method/order gates. Tsit5DA/hybrid DAE methods
 remain excluded from the ordinary ODE catalog for their mass-matrix/problem
 contract, rather than being confused with the existing Tsitouras explicit pair.
 
-## New tensor experiments
+## Tensor experiments
 
 The [bounded functions](../../src/warpSPHIntegrators/experiments/tensor.py) are
 outside scheme lookup and the full-state `solve` protocol. They accept tensors
@@ -70,38 +65,4 @@ nonlinear-failure checks are commented out in source. The prototype raises on
 failed solves and remains an audit specimen; no second-order factory is added.
 An upstream correction or separately derived recurrence needs a fresh full gate.
 
-## Cost and allocation evidence
-
-Twenty-two experiments (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/backend-experiments.json`) come from
-[the reproducible benchmark](../../benchmarks/backend_experiments.py). At 1,024
-entries over sixteen steps Taylor3/4 use 96/160 RHS invocations and take
-.036/.144 seconds, with errors 4.13e-6/5.18e-8. Nested-JVP cost does not establish
-a reason to add adaptive Taylor order now.
-
-At 4,096 entries and ratio sixteen, the FFT-slow/local-fast multirate example
-uses 32 slow and 1,024 fast calls in .0098 seconds, versus 1,024/1,024 and .0396
-seconds for all-microstep RK4. Errors are 1.20e-4 versus 3.95e-12. This measures
-saved expensive calls and the accuracy tradeoff; it is not an equal-error speedup.
-
-For 262,144 entries, the CPU profiler's tracked allocation high water is
-18,874,368 bytes for full-stage ExpandedRK and 12,582,912 for the native tensor
-recurrence. Inputs, allocator reservation, RSS, profiler and external memory are
-excluded. A tensor-only no-grad path can save memory; the existing SPH stage
-contract cannot claim that saving. Keep this prototype for the separate native
-backend project instead of silently weakening finalize/AD semantics.
-
-The review therefore finishes with bounded useful backends and measured
-prototypes, plus explicit future controller/operator projects. The following
-package/API refactor is not held up by pretending these deferred source policies
-are complete implementations.
-
-## Completed batch gates
-
-The full local CPU gate passes **8,778 tests, 639 skipped, 157 warnings**
-in 329.77 seconds with eight workers and one numerical thread per worker.
-The full report (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backlog-full.json`) fingerprint matches
-the runtime/tests/configuration. The installed-wheel gate (historical Git `warpSPHIntegrators@33df9b9418fd:docs/development/evidence/exponential-backlog-wheel.json`)
-passes all modules and adds exponential/Taylor smokes outside the checkout.
-All 58 published runnable blocks execute; 13 sketches remain labeled.
-Catalog generation, repository links/anchors and the production site build pass.
-No new CUDA coverage or source-runtime equivalence is inferred from CPU gates.
+[Reproduction benchmark](../../benchmarks/backend_experiments.py)

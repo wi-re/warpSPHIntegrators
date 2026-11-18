@@ -1,5 +1,5 @@
 """Nonlinear/Krylov solvers, diagnostics and preconditioners."""
-from importlib import import_module as _import_module
+from warpSPHIntegrators._exports import lazy_exports as _lazy_exports
 
 _EXPORTS = {'NonlinearSolver': ('warpSPHIntegrators.solvers.nonlinear', 'NonlinearSolver'),
  'FixedPointSolver': ('warpSPHIntegrators.solvers.nonlinear', 'FixedPointSolver'),
@@ -21,11 +21,4 @@ _EXPORTS = {'NonlinearSolver': ('warpSPHIntegrators.solvers.nonlinear', 'Nonline
                                 'stage_schur_preconditioner')}
 __all__ = list(_EXPORTS)
 
-def __getattr__(name):
-    if name not in _EXPORTS:raise AttributeError(name)
-    module,attribute=_EXPORTS[name]
-    value=getattr(_import_module(module),attribute)
-    globals()[name]=value
-    return value
-
-def __dir__():return sorted(set(globals()) | set(__all__))
+__getattr__, __dir__ = _lazy_exports(globals(), _EXPORTS)

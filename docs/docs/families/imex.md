@@ -117,7 +117,7 @@ oscillatory spectra within its CFL interval and is unstable for negative-real
 decay. Neither A-stability nor the historical cold-start TVD classifier implies
 monotonicity of the warm split. This is a fixed-step method without an estimator.
 Input/history ownership, failed-solve rollback, parameter gradients and portable
-tensor restart are covered by [the backend record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/implicit-extensions-validation.md).
+tensor restart are covered by [the backend record](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_implicit_extensions.py).
 
 ## When to use
 
@@ -138,5 +138,3 @@ tensor restart are covered by [the backend record](https://github.com/wi-re/warp
 stability slices, the pure-implicit limit), `tests/test_imexmultistep.py`
 (SBDF/CNAB orders, defects, the $\beta$ regression guard), `tests/test_rhs.py`
 (the capability-based split resolution).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

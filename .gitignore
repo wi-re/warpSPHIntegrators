@@ -214,3 +214,5 @@ cython_debug/
 
 # Generated validation receipts are local evidence, not maintained documentation.
 /docs/development/evidence/
+/scripts/coefficients/wave6/onestep_out.txt
+/scripts/coefficients/wave8/onestep_wave8_out.txt

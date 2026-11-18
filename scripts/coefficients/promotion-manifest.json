@@ -36,11 +36,6 @@
     "original_sha256": "d758c1c361527e9b3e87129f3b102e5ad4a60c0aa93db18208508d8bfb6ae6a2",
     "maintained_sha256": "d758c1c361527e9b3e87129f3b102e5ad4a60c0aa93db18208508d8bfb6ae6a2"
   },
-  "wave6/onestep_out.txt": {
-    "original_scratch_path": ".tmp/wave6_julia/onestep_out.txt",
-    "original_sha256": "d8fb345f6f29f901eec08f62a7492a30e4b779b54cf664ae6f47cf6923a779bf",
-    "maintained_sha256": "d8fb345f6f29f901eec08f62a7492a30e4b779b54cf664ae6f47cf6923a779bf"
-  },
   "wave6/verify_tableaus.py": {
     "original_scratch_path": ".tmp/wave6_verify_probe.py",
     "original_sha256": "2dfd74066ff2bd43fe67de2487c4814a01f0fc89146d0081d8e95652d1a0531d",
@@ -109,10 +104,5 @@
     "original_scratch_path": ".tmp/wave8_dirk/extract_wave8_out.txt",
     "original_sha256": "9cfa18b8b7ecde827a5f0a51c58cb7a951c732cdf9428659c132e0776444d83c",
     "maintained_sha256": "72956fc3d0d892b818ca5caa594972cae5932a2b7723a669633a384f85556efc"
-  },
-  "wave8/onestep_wave8_out.txt": {
-    "original_scratch_path": ".tmp/wave8_dirk/onestep_wave8_out.txt",
-    "original_sha256": "cfe2f00634f9b0907785133c6d82fe35df6acba1e1c0298f7e791bd851842e3f",
-    "maintained_sha256": "ceab53cb25b3eeab304ab5c24b6d449b39d90aebcfacccd2c87bb55882f2b0cf"
   }
 }

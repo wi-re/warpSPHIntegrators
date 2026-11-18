@@ -56,7 +56,7 @@ rollback and checkpointing. Tensor checkpoints preserve primitive/tensor history
 context through the weights-only format. Input state/history are cloned. Endpoint
 copied fields come from the corrected physical state; warm AB/ABM therefore cost
 two/three RHS calls, including re-evaluation of the start and corrected endpoint.
-These are explicit nonstiff methods. See [backend evidence](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/variable-adams-validation.md).
+These are explicit nonstiff methods. See [the divided-difference source fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave10/variable_adams.json).
 
 ## Let Adams select its target order
 
@@ -107,7 +107,7 @@ heat vector, however, the same tolerance gives 8.09e-6 max error versus DP5's
 1.47e-8. Requested local tolerances do not guarantee global observable error.
 The current controller also costs more wall time than fixed target five on
 these cheap RHS functions; fewer RHS entries alone do not establish a speedup.
-See [source and consumer evidence](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/adaptive-adams-validation.md).
+See [the adaptive Adams source fixture](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave10/adaptive_adams.json).
 
 ## Adams-Bashforth (pure predictor)
 
@@ -221,5 +221,3 @@ implicit (see the numerical record).
 **Tests:** `tests/test_multistep.py` (orders, the startup, the PECE cost
 accounting, the SSPRKMSVS one-evaluation steady state and fixed-step contract,
 stability).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

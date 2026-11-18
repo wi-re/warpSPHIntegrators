@@ -1,6 +1,6 @@
 """Phase 7: the exponential family (ETD2RK, EXPRB32) vs the implicit / IMEX / RW
 baselines on the semi-discrete viscous Burgers benchmark ->
-docs/assets/exponential_benchmark.png.
+.tmp/benchmarks/exponential_benchmark.png.
 
 ETD2RK (order 2) integrates the semilinear split ``f = L·y + N`` with the linear
 part ``L`` carried **exactly** through ``exp(hL)`` and the entire ``phi``
@@ -40,7 +40,7 @@ Run:  OMP_NUM_THREADS=4 python benchmarks/exponential_benchmark.py
 
 from __future__ import annotations
 from pathlib import Path
-ASSETS = Path(__file__).resolve().parents[1] / 'docs' / 'assets'
+OUTPUT = Path(__file__).resolve().parents[1] / '.tmp' / 'benchmarks'
 
 
 import math
@@ -105,7 +105,7 @@ def run_cost(scheme_name, dt, T, f, system_factory, history=False, **scheme_kwar
 
 
 def main():
-    ASSETS.mkdir(parents=True, exist_ok=True)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     problem = viscous_burgers_problem(n=N, L=L, nu=NU)
     make_gauss = lambda: problem.initial()
     sine0 = -torch.sin(2 * math.pi * X_GRID)
@@ -288,9 +288,10 @@ def main():
                  '(cost = SolveDiagnostics summed over every stage)',
                  fontsize=12)
     fig.tight_layout(rect=[0, 0, 1, 0.95])
-    fig.savefig(str(ASSETS / 'exponential_benchmark.png'), dpi=200)
+    output = OUTPUT / 'exponential_benchmark.png'
+    fig.savefig(output, dpi=200)
     plt.close(fig)
-    print('\nWrote docs/assets/exponential_benchmark.png')
+    print(f'\nWrote {output}')
 
 
 if __name__ == '__main__':

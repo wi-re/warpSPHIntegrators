@@ -4,7 +4,7 @@ Reconciled 23 October 2026. Physical composition is implemented for declared
 autonomous splits on known toy consumers. This reference preserves the structural
 and application arguments from the retired design, with qualifications drawn
 from the [implemented contracts](../docs/operator-splitting.md) and
-[Phase 7 measurements](phase7-foundation-validation.md). Production SPH changes
+[Phase 7 measurements](numerical-qualifications.md#physical-splitting). Production SPH changes
 require application validation; [the execution plan](../../REPOSITORY_PLAN.md)
 owns scheduling.
 
@@ -173,10 +173,9 @@ error exponent, extra work, rollback and controller still need qualification.
 The retained design draws on Hairer–Lubich–Wanner's composition, splitting and
 geometric integration arguments; Yoshida's triple jump; Suzuki's five-stage
 construction; and the SPH variational/compatible-energy discussions in Price,
-Monaghan, Springel–Hernquist, Frontiere–Raskin–Owen and Hopkins. The local
-[Hamiltonian research proposal](../research/integrators/hamiltonian-proposal.md)
-retains the original context. Primary coefficient/source pins used by actual
-implementations remain in their validation and method-ledger records.
+Monaghan, Springel–Hernquist, Frontiere–Raskin–Owen and Hopkins. The method
+ledger records the source pins used by implementations.
+[Method ledger](../plans/method-dispositions.md)
 
 Production closure audits, pairwise compatible work, sparse exponential assembly,
 adaptive split control, general nonautonomous/multiway composition and broader

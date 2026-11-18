@@ -277,7 +277,7 @@ def artifacts(root=ROOT):
         Path('docs/docs/catalog.md'): catalog_markdown(data),
     }
     for page in ('README.md', 'docs/docs/index.md', 'docs/docs/selection.md',
-                 'docs/development/usage-reference.md', 'docs/docs/tensor-ode.md', 'docs/docs/quickstart.md'):
+                 'docs/docs/tensor-ode.md', 'docs/docs/quickstart.md'):
         text = (root / page).read_text()
         if '[catalog:summary:start]' in text:
             text = region(text, 'summary', summary_text(data))
@@ -300,7 +300,7 @@ def artifacts(root=ROOT):
             count = sum(s['state_kind'] == 'tensor' for s in data['schemes'])
             text = re.sub(r'supports the \d+ catalog records',
                           f'supports the {count} catalog records', text)
-        if page in ('README.md', 'docs/development/usage-reference.md', 'docs/docs/tensor-ode.md'):
+        if page in ('README.md', 'docs/docs/tensor-ode.md'):
             n, e = data['summary']['scheme_count'], data['summary']['estimate_count']
             text = re.sub(r'\b\d+ registered schemes across \d+ families',
                           f"{n} registered schemes across {data['summary']['family_count']} families", text)

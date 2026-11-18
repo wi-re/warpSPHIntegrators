@@ -1,7 +1,7 @@
 """Phase 11: adaptive step control and dense output ->
-docs/assets/adaptive_benchmark.png.
+.tmp/benchmarks/adaptive_benchmark.png.
 
-The controller is a *helper, not a solver* (docs/research/integrators/notes-3-17.md): the library exposes
+The controller is a *helper, not a solver* (historical NOTES §3.17): the library exposes
 ``estimate_error_norm`` (the embedded-pair difference as a dimensionless number,
 1.0 = at the tolerance) and ``propose_dt`` (the classic predictive controller,
 ``dt * clamp(safety * (target/error)**(1/order))``), and the caller drives the
@@ -32,11 +32,10 @@ Run:  OMP_NUM_THREADS=4 python benchmarks/adaptive_benchmark.py
 
 from __future__ import annotations
 from pathlib import Path
-ASSETS = Path(__file__).resolve().parents[1] / 'docs' / 'assets'
+OUTPUT = Path(__file__).resolve().parents[1] / '.tmp' / 'benchmarks'
 
 
 import math
-import os
 
 import matplotlib
 matplotlib.use('Agg')
@@ -203,10 +202,10 @@ def main():
     ax.grid(True, which='both', alpha=0.3)
 
     fig.tight_layout()
-    out = os.path.join(os.path.dirname(__file__), '..', 'docs', 'assets',
-                       'adaptive_benchmark.png')
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    out = OUTPUT / 'adaptive_benchmark.png'
     fig.savefig(out, dpi=140)
-    print(f'wrote {os.path.abspath(out)}')
+    print(f'wrote {out}')
 
 
 if __name__ == '__main__':

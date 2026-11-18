@@ -138,5 +138,3 @@ and solve assumptions — see [coupled-rk](coupled-rk).
 **Tests:** `tests/test_hamiltonian.py` (symplecticity, area defects, energy
 drift classification), `tests/test_convergence.py` (orders, including the
 velocity-dependent-force order drop).
-
-[The numerical record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/research/integrators/notes-index.md) retains derivations, source pins and measured property gates.

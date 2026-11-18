@@ -62,12 +62,20 @@ ordinary runner. Reconstruct the same map and its parameters when resuming;
 executable callbacks are not serialized. The map interface is separate from
 ODE algorithm switching and autonomous physical flow composition.
 
+## Source qualification
+
+The Julia oracle uses OrdinaryDiffEq 7.8.1, FunctionMap 2.2.1, at tree
+`bae9b8e5f1d00e51c554648e5094e215164a19f8`. It executes the constant-cache
+map with minimal cache and statistics scaffolding and compares affine and
+nonlinear cases in both direct and scaled modes.
+
 The source `scale_by_time` branch is expressible explicitly as
 `tensor_map(lambda t,y,h: y+h*rate(t,y))`. That evaluates the rate at t_next with
 old values, as the pinned step body does. There is no overloaded derivative/map
 flag. Source default-identity and step-limiter machinery are not part of this API.
 Known affine recurrences and a damped rotation that generates heat provide
 analytic consumer checks; their exact map accuracy is specific to those models.
+[Source oracle](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave13/function_map.json) · [Regression tests](https://github.com/wi-re/warpSPHIntegrators/blob/main/tests/test_function_map.py)
 
 ## Application mechanics maps
 
@@ -76,6 +84,11 @@ preserves application-specific moving-quadrature recurrences. Systems supply tag
 and conserved fields, `conserved_velocity(Q)` and `wrap_positions(x)` hooks, and
 the normal stage/finalization lifecycle. The historical SSPRK position predictor
 differs from applying ordinary Heun to position and conserved state.
+Hancock evaluates the internally predicted RHS over the step. SSPRK and KDK
+evaluate fresh unpredicted rates at their stage configurations with
+`predictionDt=0`. The recurrences come from the warpSPH meshless temporal
+implementation, with spatial physics and compatible corrections supplied by
+the application.
 
 `schemes.ProjectedStep()` evaluates one complete projected map on an owned stage
 and finalizes that advanced state once. The system declares `projected_map=True`
@@ -88,7 +101,7 @@ order, adaptive estimate, dense output or first-stage reuse. `solve` and its
 in-memory checkpoint can continue custom systems with integrated tensor fields;
 callbacks accept forwarded step options such as history. Constant-only states
 can use direct stepping but do not satisfy the runner's integrated-field contract.
-Portable checkpoint files remain restricted to plain TensorState; custom-state
-saves raise an explicit TypeError and require application serialization. The
-[consumer qualification](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/consumer-map-qualification-2026-10-23.md)
-records analytic steps, gradients, continuation and installed-wheel checks.
+Portable checkpoint files require plain TensorState. Custom-state saves raise
+a TypeError and require application serialization. The installed-wheel check
+exercises analytic steps, gradients and in-memory continuation.
+[Wheel validation](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/validate_wheel.py)

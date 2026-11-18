@@ -1,12 +1,9 @@
 # Current architecture
 
-Status: 15 October 2026, after the Phase 8 candidate review and 0.7 package/API
-migration. The [generated catalog](../docs/catalog.md) owns fixed method counts
-and capability metadata. Parameterized configurations extend that catalog;
-experimental tensor prototypes have separate, bounded contracts. The
-[execution plan](../../REPOSITORY_PLAN.md) owns work status and the
-[refactor validation](package-refactor-validation.md) records preserved numerical,
-storage and consumer behavior.
+The [generated catalog](../docs/catalog.md) owns fixed method counts and
+capability metadata. Parameterized configurations extend that catalog.
+Experimental tensor prototypes have separate, bounded contracts. The
+[execution plan](../../REPOSITORY_PLAN.md) owns current work.
 
 ## Package ownership
 
@@ -50,7 +47,7 @@ The supported migration set is warpSPH and its sibling projects. The small root
 serves ordinary users; intentional coefficient, solver and state interfaces serve
 advanced consumers without restoring every old raw-function export. Stored enum
 and checkpoint compatibility is separate from import compatibility. The
-[initial consumer audit](package-refactor-validation.md#initial-consumer-audit)
+[initial consumer audit](https://github.com/wi-re/warpSPHIntegrators/blob/33df9b9418fdf2a9baf50ff4203d32f60bd971a1/docs/development/package-refactor-validation.md#initial-consumer-audit)
 retains the original scope and why tableau, finalizer, serialization and clock
 checks were required. Numerical changes need their own evidence rather than
 being hidden in a structural move.
@@ -119,8 +116,7 @@ order failures retain explicit dispositions in the candidate-review records.
 `docs/docs` contains user documentation; `docs/plans` contains the durable method
 disposition ledger and its index. `docs/development` contains architecture,
 retained designs, reconciliation records and validation.
-Dated numerical evidence lives in `docs/research/integrators`, and downstream SPH
-experiments in `docs/research/downstream`. Examples/notebooks live in `examples`,
-measurement drivers in `benchmarks`, coefficient/maintenance tools in `scripts`
-and durable plots in `docs/assets`. Public package boundaries and import examples
-are documented in the [API reference](../docs/api.md).
+Examples and notebooks live in `examples`, measurement drivers in `benchmarks`,
+and coefficient and maintenance tools in `scripts`. Published figures live
+in `docs/assets`. Keep raw measurements and worklogs in ignored `.tmp/`.
+Public package boundaries and import examples are in the [API reference](../docs/api.md).

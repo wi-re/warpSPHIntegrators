@@ -42,7 +42,7 @@ a physical endpoint is reconstructed for copied fields. Main order conditions,
 time nodes, nonlinear forced maps and source companions are screened separately.
 Six source methods fail this binary64 gate and are omitted. The qualified
 CKLLSRK85_4FM_4R main map is available without its failed source companion.
-The [screening record](https://github.com/wi-re/warpSPHIntegrators/blob/main/docs/development/expanded-rk-validation.md)
+The [screening record](https://github.com/wi-re/warpSPHIntegrators/blob/main/scripts/coefficients/wave16/screen.json)
 explains the individual dispositions.
 
 All integrated fields use the standard RK weights, including coupled quantities.

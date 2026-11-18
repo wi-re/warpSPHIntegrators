@@ -4,7 +4,7 @@ The pinned IRKN3/IRKN4 candidates are **improved explicit history methods** for
 fixed-step, velocity-independent second-order ODEs. They are not implicit RKN
 methods. This audit records source-path failures before a production port; it
 added no numerical driver, public factory or fixed catalog entry. The subsequent
-[corrected package implementation](improved-nystrom-validation.md) now qualifies
+[corrected package implementation](numerical-qualifications.md#improved-nyström) now qualifies
 the explicit seed transformation, with separate source warm-step and backend gates.
 
 ## What executes independently
