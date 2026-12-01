@@ -54,7 +54,7 @@ def step(self,state,dt,f,*args,history=None,restart_history=False,**kwargs):
         if not verdict.separable and 'nonfinite' not in verdict.reason:
             raise ValueError('Improved Nyström requires independent acceleration and passive extra fields: '+verdict.reason)
     def evaluate(q,v,t):
-        stage=base.initializeNewState(*args,**kwargs);stage.t=float(t)
+        stage=base.initializeNewState(*args,**kwargs);stage.t=t
         current=get_reference_state(stage)
         setattr(current,position.name,q);setattr(current,velocity.name,v)
         update,aux=updateStep(base,stage,dt,f,*args,**kwargs)
@@ -75,7 +75,7 @@ def step(self,state,dt,f,*args,history=None,restart_history=False,**kwargs):
         and c['current'].dtype==flat.dtype and c['current'].device==flat.device and torch.equal(c['current'],flat)
         and (uid is None)==(c.get('uid') is None) and (uid is None or torch.equal(uid,c['uid']))
         and accepted.latest is not None and math.isclose(accepted.latest.dt,dt,rel_tol=1e-12,abs_tol=0))
-    t=float(base.t);h=dt
+    t=base.t;h=dt
     c1,a21=(.5,1/8) if self.order==3 else (.25,1/32)
     if warm:
         initial=c['endpoint'];old=c['initial'];previous=c['velocity'];a0=acc(initial)
@@ -108,7 +108,7 @@ def step(self,state,dt,f,*args,history=None,restart_history=False,**kwargs):
             third,_=evaluate(q0+.75*h*v0+h*h*9/32*acc(second),v0,t+.75*h)
             stages.append(third);pw.append(0.);vw.append(0.)
         previous=None;initial_weight,previous_weight=1.,0.
-    output=base.initializeNewState(*args,**kwargs);output.t=float(t+h)
+    output=base.initializeNewState(*args,**kwargs);output.t=t+h
     out=get_reference_state(output);setattr(out,position.name,q);setattr(out,velocity.name,v)
     endpoint,endpoint_state=evaluate(q,v,t+h)
     stages.append(endpoint);pw.append(0.);vw.append(0.)

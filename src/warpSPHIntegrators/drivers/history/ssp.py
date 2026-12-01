@@ -96,7 +96,7 @@ def SSPRKMSVS32(initialState, dt, f, *args, history: Optional[StepHistory] = Non
         initializeSystem(initialState, dt, *args, **kwargs)
 
         currentState = initialState.initializeNewState(*args, **kwargs)
-        currentState.t = float(initialState.t)
+        currentState.t = initialState.t
         k_n, r_n = updateStep(initialState, currentState, dt, f, *args, **kwargs)
 
         # u^{n-2}: the state snapshot two steps back (entries are newest-last).
@@ -106,7 +106,7 @@ def SSPRKMSVS32(initialState, dt, f, *args, history: Optional[StepHistory] = Non
         base = _linear_combination(
             initialState, [(3.0 / 4.0, initialState), (1.0 / 4.0, state_nm2)])
         new_state = _weighted_update(base, [k_n], [3.0 / 2.0], dt, *args, **kwargs)
-        new_state.t = float(initialState.t + dt)
+        new_state.t = initialState.t + dt
         finalizeSystem(new_state, initialState, dt, [r_n], [k_n], [3.0 / 2.0],
                        *args, lastStageSystem=currentState, **kwargs)
 
@@ -137,7 +137,7 @@ def SSPRKMSVS43(initialState, dt, f, *args, history: Optional[StepHistory] = Non
         initializeSystem(initialState, dt, *args, **kwargs)
 
         currentState = initialState.initializeNewState(*args, **kwargs)
-        currentState.t = float(initialState.t)
+        currentState.t = initialState.t
         k_n, r_n = updateStep(initialState, currentState, dt, f, *args, **kwargs)
 
         # The entry three steps back carries both u^{n-3} (snapshot) and
@@ -152,7 +152,7 @@ def SSPRKMSVS43(initialState, dt, f, *args, history: Optional[StepHistory] = Non
             initialState, [(16.0 / 27.0, initialState), (11.0 / 27.0, state_nm3)])
         new_state = _weighted_update(
             base, [k_n, k_nm3], [16.0 / 9.0, 4.0 / 9.0], dt, *args, **kwargs)
-        new_state.t = float(initialState.t + dt)
+        new_state.t = initialState.t + dt
         finalizeSystem(new_state, initialState, dt, [r_n], [k_n, k_nm3],
                        [16.0 / 9.0, 4.0 / 9.0], *args, lastStageSystem=currentState, **kwargs)
 

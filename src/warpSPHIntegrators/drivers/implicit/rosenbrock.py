@@ -162,7 +162,7 @@ def integrateROS3P(state, dt, f, *args, **kwargs) -> IntegrationResult:
 
     with record_function(f"[Integration] {name}"):
         initializeSystem(state, dt, *args, **kwargs)
-        tn = float(state.t)
+        tn = state.t
         y_flat = flatten_integrated(state)
         n = y_flat.numel()
         dtype = y_flat.dtype

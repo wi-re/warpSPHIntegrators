@@ -111,7 +111,7 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
         initializeSystem(initialState, dt, *args, **kwargs)
         a = tableau.a
         s = len(tableau.c)
-        t_i = [float(initialState.t + c_i * dt) for c_i in tableau.c]
+        t_i = [initialState.t + c_i * dt for c_i in tableau.c]
         box = {}
 
         def step_fn(Y, box=box):
@@ -193,7 +193,7 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
         k0 = None
         if companion_b is not None and float(companion_b[0]) != 0.0:
             k0_buf = initialState.initializeNewState(*args, **kwargs)
-            k0_buf.t = float(initialState.t)
+            k0_buf.t = initialState.t
             k0, _r0 = updateStep(initialState, k0_buf, dt, f, *args, **kwargs)
 
         if isinstance(solver, JFNKSolver) or 'ks' not in box:
@@ -232,8 +232,8 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
             weights = companion_b if k0 is not None else companion_b[1:]
             y_embed = _weighted_update(initialState, k_all, weights, dt, *args, **kwargs)
             error = state_difference(y_main, y_embed)
-            error.t = float(initialState.t + dt)
-        y_main.t = float(initialState.t + dt)
+            error.t = initialState.t + dt
+        y_main.t = initialState.t + dt
 
         stages = [StageResult(aux=r, update=k) for r, k in zip(rs, ks)]
 

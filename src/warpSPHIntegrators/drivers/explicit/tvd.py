@@ -21,10 +21,10 @@ def TVDRK3(state, dt, f, *args, **kwargs):
             # Evaluate on a stage buffer, never on the caller's state: preprocess
             # typically writes neighbour lists and scratch into whatever it is given.
             y_0 = state.initializeNewState(*args, **kwargs)
-            y_0.t = float(state.t)
+            y_0.t = state.t
             k0, r0 = updateStep(state, y_0, dt, f, *args, **kwargs)
             y_1 = updateStateEuler(state, k0, dt, **kwargs)
-            y_1.t = float(state.t + dt)
+            y_1.t = state.t + dt
 
         with record_function("[Integration] TVD RK3: k1"):
             k_1, r_1 = updateStep(state, y_1, 1/3 * dt, f, *args, **kwargs)
@@ -38,7 +38,7 @@ def TVDRK3(state, dt, f, *args, **kwargs):
                 )),
                 **kwargs,
             )
-            y_2.t = float(state.t + dt / 2)
+            y_2.t = state.t + dt / 2
 
         with record_function("[Integration] TVD RK3: k2"):
             k_2, r_2 = updateStep(state, y_2, 1/3 * dt, f, *args, **kwargs)
@@ -54,7 +54,7 @@ def TVDRK3(state, dt, f, *args, **kwargs):
                 )),
                 **kwargs,
             )
-            finalState.t = float(state.t + dt)
+            finalState.t = state.t + dt
             rs = [r0, r_1, r_2]
             ks = [k0, k_1, k_2]
             # Equivalent Butcher weights for the Shu-Osher form above.
@@ -73,10 +73,10 @@ def TVDRK2(state, dt, f, *args, **kwargs):
 
         with record_function("[Integration] TVD RK2: k0"):
             y_0 = state.initializeNewState(*args, **kwargs)
-            y_0.t = float(state.t)
+            y_0.t = state.t
             k0, r0 = updateStep(state, y_0, dt, f, *args, **kwargs)
             state1 = updateStateEuler(state, k0, dt, **kwargs)
-            state1.t = float(state.t + dt)
+            state1.t = state.t + dt
 
         with record_function("[Integration] TVD RK2: k1"):
             k1, r1 = updateStep(state, state1, 1/2 * dt, f, *args, **kwargs)
@@ -92,7 +92,7 @@ def TVDRK2(state, dt, f, *args, **kwargs):
                 )),
                 **kwargs,
             )
-            finalState.t = float(state.t + dt)
+            finalState.t = state.t + dt
             rs = [r0, r1]
             ks = [k0, k1]
             finalizeSystem(finalState, state, dt, rs, ks, [1/2, 1/2],

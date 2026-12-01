@@ -24,7 +24,7 @@ def step(self,state,dt,f,*args,**kwargs):
     from warpSPHIntegrators.state.ownership import snapshot_state, assess_step
     if isinstance(dt,bool) or not math.isfinite(dt) or dt==0:raise ValueError('finite nonzero dt required')
     reject_prior_step(self.name,kwargs.pop('priorStep',None));kwargs.pop('history',None)
-    base=snapshot_state(state);start_time=float(base.t)
+    base=snapshot_state(state);start_time=base.t
     if not math.isfinite(start_time):raise ValueError('finite initial time required')
     hook=getattr(base.finalize,'__func__',None)
     if not kwargs.get('_composition_substep',False) and hook is not BaseIntegrationSystem.finalize and not getattr(base,'extrapolation_compatible',False):
@@ -37,7 +37,7 @@ def step(self,state,dt,f,*args,**kwargs):
     ns,main,companion=extrapolation_coefficients(self.base,self.order)
     updates=[];auxes=[];rates=[];columns=[]
     def evaluate(value,time):
-        stage=unflatten_integrated(value,base);stage.t=float(time)
+        stage=unflatten_integrated(value,base);stage.t=time
         update,aux=updateStep(base,stage,dt,f,*args,**kwargs)
         rate=torch.cat([getattr(update,field.metadata['update_key']).reshape(-1) for field in specs])
         rates.append(rate);updates.append(update);auxes.append(aux)
@@ -62,7 +62,7 @@ def step(self,state,dt,f,*args,**kwargs):
         for w,rate in zip(ws,rates):
             if w:value=value+dt*w*rate
         return value
-    output=unflatten_integrated(anchor+increment(weights),base);output.t=float(start_time+dt)
+    output=unflatten_integrated(anchor+increment(weights),base);output.t=start_time+dt
     error=unflatten_integrated(increment(tuple(a-b for a,b in zip(weights,comparison))),base);error.t=output.t
     result=IntegrationResult(output,stages=[StageResult(a,k) for a,k in zip(auxes,updates)],error=error,
         estimate_order=self.estimate_order)

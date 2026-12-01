@@ -238,7 +238,7 @@ def integrateETD2RK(state, dt, f, *args, **kwargs) -> IntegrationResult:
 
     with record_function(f"[Integration] {name}"):
         initializeSystem(state, dt, *args, **kwargs)
-        tn = float(state.t)
+        tn = state.t
         y_flat = flatten_integrated(state)
         zero_state = unflatten_integrated(torch.zeros_like(y_flat), state)
 
@@ -458,7 +458,7 @@ def integrateEXPRB32(state, dt, f, *args, **kwargs) -> IntegrationResult:
 
     with record_function(f"[Integration] {name}"):
         initializeSystem(state, dt, *args, **kwargs)
-        tn = float(state.t)
+        tn = state.t
         y_flat = flatten_integrated(state)
         dtype = y_flat.dtype
         zero_state = unflatten_integrated(torch.zeros_like(y_flat), state)

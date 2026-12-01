@@ -34,13 +34,13 @@ def step(self,state,dt,f,*args,solver_opts=None,f_t=None,ft_eps=None,**kwargs):
     opts=dict(solver_opts or {});validate_solver_options(opts);validate_solver_options({'ft_eps':ft_eps})
     tol=opts.get('gmres_tol') or opts.get('tol') or 1e-12;restart=opts.get('gmres_restart',30)
     prec=opts.get('preconditioner');side=opts.get('preconditioning','right')
-    base=snapshot_state(state);t=float(base.t)
+    base=snapshot_state(state);t=base.t
     if not math.isfinite(t):raise ValueError('finite initial time required')
     hook=getattr(base.finalize,'__func__',None)
     if not kwargs.get('_composition_substep',False) and hook is not BaseIntegrationSystem.finalize and not getattr(base,'rosenbrock_compatible',False):
         raise TypeError('Custom finalize requires rosenbrock_compatible=True and RosenbrockQuadrature support')
     initializeSystem(base,dt,*args,**kwargs)
-    t=float(base.t)
+    t=base.t
     if not math.isfinite(t):raise ValueError('finite initialized time required')
     ref=get_reference_state(base);names=tuple(integrated_field_names(base))
     declared={field.name:field for field in fields(ref)}
@@ -67,7 +67,7 @@ def step(self,state,dt,f,*args,solver_opts=None,f_t=None,ft_eps=None,**kwargs):
         for name in names:
             template=getattr(ref,name);size=template.numel()
             setattr(current,name,z[offset:offset+size].reshape(template.shape));offset+=size
-        stage.t=float(time)
+        stage.t=time
         update,aux=updateStep(anchor,stage,dt,f,*args,**kwargs)
         return flat_update(update),StageResult(aux,update),stage
     def J(v):
@@ -114,7 +114,7 @@ def step(self,state,dt,f,*args,solver_opts=None,f_t=None,ft_eps=None,**kwargs):
     output=y
     for b,k in zip(table.b,increments):
         if b:output=output+b*k
-    result_state=unflatten_integrated(output,base);result_state.t=float(t+h)
+    result_state=unflatten_integrated(output,base);result_state.t=t+h
     result=IntegrationResult(result_state,stages=stages,solver_diagnostics=diagnostics)
     if not assess_step(result).successful:return result
     error=None

@@ -141,7 +141,7 @@ def integrateRelaxedChebyshev(state, dt, f, family, *args, **kwargs):
         # Stage 0: evaluate f at the initial state (this is the Y_0 correction the
         # order-2 methods carry through every later stage).
         y0_sys = state.initializeNewState(*args, **kwargs)
-        y0_sys.t = float(state.t)
+        y0_sys.t = state.t
         f0, r0 = updateStep(state, y0_sys, dt, f, *args, **kwargs)
         ks = [f0]
         rs = [r0]
@@ -149,7 +149,7 @@ def integrateRelaxedChebyshev(state, dt, f, family, *args, **kwargs):
 
         # Stage 1: Y_1 = Y_0 + mtilde_1 dt f_0.
         y1_sys = state.initializeNewState(*args, **kwargs)
-        y1_sys.t = float(state.t + dt * c[1])
+        y1_sys.t = state.t + dt * c[1]
         y1_sys = updateStateEuler(y1_sys, f0, mtilde1 * dt, copyState=False, **kwargs)
 
         last_eval_sys = y1_sys
@@ -167,7 +167,7 @@ def integrateRelaxedChebyshev(state, dt, f, family, *args, **kwargs):
             fprev = f1
             for j in range(2, s + 1):
                 yj_sys = state.initializeNewState(*args, **kwargs)
-                yj_sys.t = float(state.t + dt * c[j])
+                yj_sys.t = state.t + dt * c[j]
                 ref_j = get_reference_state(yj_sys)
                 combined = _reference_lincomb(
                     y0_ref,
@@ -193,7 +193,7 @@ def integrateRelaxedChebyshev(state, dt, f, family, *args, **kwargs):
                 yp1_ref = get_reference_state(yj_sys)
 
         new_state = y_final_sys
-        new_state.t = float(state.t + dt)
+        new_state.t = state.t + dt
         stages = [StageResult(aux=r, update=k) for r, k in zip(rs, ks)]
         finalizeSystem(new_state, state, dt, rs, ks, weights,
                        *args, lastStageSystem=last_eval_sys, **kwargs)

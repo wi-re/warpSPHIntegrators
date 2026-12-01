@@ -46,7 +46,6 @@ def step(method, state, dt, rhs, *args, **kwargs):
         initializeSystem,
         updateStep,
         finalizeSystem,
-        hostTime,
         reject_prior_step,
     )
     from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
@@ -58,11 +57,11 @@ def step(method, state, dt, rhs, *args, **kwargs):
         )
     initializeSystem(state, dt, *args, **kwargs)
     stage = state.initializeNewState(*args, **kwargs)
-    stage.t = hostTime(state.t)
+    stage.t = state.t
     stage._projectedStepActive = True
     update, aux = updateStep(state, stage, dt, rhs, *args, **kwargs)
     output = state.initializeNewState(*args, **kwargs)
-    output.t = hostTime(state.t + dt)
+    output.t = state.t + dt
     finalizeSystem(
         output, state, dt, [aux], [update], [1.0], *args, lastStageSystem=stage, **kwargs
     )

@@ -33,7 +33,7 @@ def step(self,state,dt,f,*args,**kwargs):
     def evaluate(offset,*,endpoint=False):
         nonlocal endpoint_state
         index=len(results);stage=base.initializeNewState(*args,**kwargs)
-        stage.t=float(base.t+dt*(1. if endpoint else coeff.c[index]))
+        stage.t=base.t+dt*(1. if endpoint else coeff.c[index])
         current=get_reference_state(stage);flat=y+offset;start=0
         for name in names:
             template=getattr(ref,name);size=template.numel()
@@ -49,7 +49,7 @@ def step(self,state,dt,f,*args,**kwargs):
         if endpoint:endpoint_state=stage
         return dt*torch.cat(rates)
     offset,error=recurrence_program(self.method,stages,coeff.parameters,evaluate,torch.zeros_like(y))
-    output=unflatten_integrated(y+offset,base);output.t=float(base.t+dt)
+    output=unflatten_integrated(y+offset,base);output.t=base.t+dt
     error_state=unflatten_integrated(error,base);error_state.t=output.t
     result=IntegrationResult(output,stages=results,error=error_state,
         estimate_order=self.estimate_order,quadrature=coeff.weights)

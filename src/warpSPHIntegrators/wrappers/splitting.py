@@ -144,7 +144,7 @@ class LinearExponentialFlow:
         derivative=flatten_integrated(updateStateEuler(state,update,1.))-y
         if not torch.allclose(matrix@y,derivative,rtol=1e-8,atol=1e-10):
             raise ValueError('Linear flow matrix does not match declared RHS action')
-        output=unflatten_integrated(torch.matrix_exp(dt*matrix)@y,state);output.t=float(state.t+dt)
+        output=unflatten_integrated(torch.matrix_exp(dt*matrix)@y,state);output.t=state.t+dt
         finalizeSystem(output,state,dt,[aux],[update],[1.],*args,lastStageSystem=stage,**kwargs)
         return IntegrationResult(output,stages=[StageResult(aux,update)])
 
@@ -210,7 +210,7 @@ class SplitScheme:
         current=_snapshot(original);records=[];stages=[];diagnostics=[]
         for (part,method),coefficient in zip(self.parts,self.coefficients):
             if coefficient==0:continue
-            current.t=float(original.t)  # autonomous pseudo-time, never sum both flow clocks
+            current.t=original.t  # autonomous pseudo-time, never sum both flow clocks
             start=_snapshot(current)
             options=dict(kwargs)
             options.update(self.conservative_options if part=='conservative' else self.dissipative_options)
@@ -222,7 +222,7 @@ class SplitScheme:
             if diags is not None:diagnostics.extend(d for d in (diags if isinstance(diags,(tuple,list)) else [diags]) if d is not None)
             records.append(SubstepRecord(part,coefficient,result))
             if not result.step_status.successful:
-                failed=result.state;failed.t=float(original.t+dt)
+                failed=result.state;failed.t=original.t+dt
                 return IntegrationResult(failed,stages=stages,solver_diagnostics=diagnostics)
             if part=='dissipative' and not getattr(state,'_tensor_adapter',False):
                 try:field=find_tagged_field(get_reference_state(state),tag='position')
@@ -241,7 +241,7 @@ class SplitScheme:
                     elif not torch.equal(before,after):
                         raise ValueError('Dissipative sub-integrator changed configuration')
             current=_snapshot(result.state)
-        current.t=float(original.t+dt)
+        current.t=original.t+dt
         finalizeSystem(current,original,dt,[r.result for r in records],
             [r.result.stages for r in records],[r.coefficient for r in records],*args,
             composition_substeps=tuple(records),**kwargs)

@@ -68,7 +68,7 @@ def _newmark_step(base_state: Any, guess: Any, dt: float, f,
     s_prev = get_reference_state(base_state)
     out_ref = get_reference_state(out)
 
-    guess.t = float(base_state.t + dt)
+    guess.t = base_state.t + dt
     guess_update, _ = _rhs_update(base_state, guess, dt, f, *args, **kwargs)
     a_prev = _acceleration_of(previous_update)
     a_guess = _acceleration_of(guess_update)
@@ -83,7 +83,7 @@ def _newmark_step(base_state: Any, guess: Any, dt: float, f,
     # stiffness stay coupled to the nonlinear solve.
     applyQuantityUpdate(out, previous_update, explicit_step(0.5 * dt), **kwargs)
     applyQuantityUpdate(out, guess_update, explicit_step(0.5 * dt), **kwargs)
-    out.t = float(base_state.t + dt)
+    out.t = base_state.t + dt
     return out
 
 
@@ -105,7 +105,7 @@ def newmark(state, dt, f, *args,
     initializeSystem(state, dt, *args, **kwargs)
 
     previous_stage = state.initializeNewState(*args, **kwargs)
-    previous_stage.t = float(state.t)
+    previous_stage.t = state.t
     previous_update, aux = _rhs_update(state, previous_stage, dt, f, *args, **kwargs)
     a_prev = _acceleration_of(previous_update)
 
@@ -125,14 +125,14 @@ def newmark(state, dt, f, *args,
     s_state = get_reference_state(state)
     s0.x = s_state.x + dt * s_state.u
     s0.u = s_state.u + dt * a_prev
-    y0.t = float(state.t + dt)
+    y0.t = state.t + dt
 
     result = solver.solve(step, y0, norm, **solver_opts)
     new_state = result.y
-    new_state.t = float(state.t + dt)
+    new_state.t = state.t + dt
 
     last_stage = new_state.initializeNewState(*args, **kwargs)
-    last_stage.t = float(new_state.t)
+    last_stage.t = new_state.t
     last_update, last_aux = _rhs_update(state, last_stage, dt, f, *args, **kwargs)
     last_r = last_aux if last_aux is not None else aux
     finalizeSystem(new_state, state, dt, last_r, last_update,

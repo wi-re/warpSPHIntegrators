@@ -25,7 +25,7 @@ def step(self,state,dt,f,*args,**kwargs):
     result=DIRK(base,dt,f,tableau,*args,name=self.name,_finalize=False,**kwargs)
     weights=np.r_[tableau.b,0.]
     if not assess_step(result).successful:return replace(result,quadrature=tableau.b.copy())
-    endpoint=result.state.initializeNewState(*args,**kwargs);endpoint.t=float(base.t+dt)
+    endpoint=result.state.initializeNewState(*args,**kwargs);endpoint.t=base.t+dt
     update,aux=updateStep(base,endpoint,dt,f,*args,**kwargs)
     stages=[*result.stages,StageResult(aux,update)]
     result=replace(result,stages=stages,quadrature=weights)

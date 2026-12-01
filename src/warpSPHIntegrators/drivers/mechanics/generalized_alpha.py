@@ -68,7 +68,7 @@ def step(self, state, dt, f, *args, solver=None, history=None, **kwargs):
             or uid is not None and not torch.equal(memory.uid, uid)):
         raise ValueError('Generalized-alpha initialize changed the particle layout')
     start = base.initializeNewState(*args, **kwargs)
-    start.t = float(base.t)
+    start.t = base.t
     initial_update, initial_aux = updateStep(base, start, dt, f, *args, **kwargs)
     drift = getattr(initial_update, find_tagged_field(ref, tag='position').metadata['update_key'])
     if not torch.allclose(drift, v0, rtol=1e-10, atol=1e-12):
@@ -79,14 +79,14 @@ def step(self, state, dt, f, *args, solver=None, history=None, **kwargs):
         raise ValueError('Acceleration must match the velocity tensor layout')
     a0 = physical if memory is None else memory.acceleration
     am, af, gamma, beta = self.parameters
-    end_time = float(base.t+dt)
+    end_time = base.t+dt
 
     def step(block):
         guess, acc = block.states
         guess.t = end_time
         endpoint_update, _ = updateStep(base, guess, dt, f, *args, **kwargs)
         weighted = unflatten_integrated(af*flatten_integrated(base)+(1-af)*flatten_integrated(guess), guess)
-        weighted.t = float(base.t+(1-af)*dt)
+        weighted.t = base.t+(1-af)*dt
         force_update, _ = updateStep(base, weighted, dt, f, *args, **kwargs)
         a1 = (_acceleration_of(force_update)-am*a0)/(1-am)
         output = base.initializeNewState(*args, **kwargs)

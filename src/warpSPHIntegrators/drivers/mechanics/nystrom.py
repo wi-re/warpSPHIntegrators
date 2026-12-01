@@ -66,7 +66,7 @@ def step(self,state,dt,f,*args,**kwargs):
                     raise ValueError('Velocity-independent Nyström requires passive extra fields; use a velocity-dependent tableau')
         return update,aux
     for i,c in enumerate(tab.c):
-        stage=base.initializeNewState(*args,**kwargs);stage.t=float(base.t+c*dt)
+        stage=base.initializeNewState(*args,**kwargs);stage.t=base.t+c*dt
         current=get_reference_state(stage)
         setattr(current,position.name,_sum(q0+c*dt*v0,updates,tab.a[i],velocity.metadata['update_key'],dt*dt))
         if not vi:
@@ -74,7 +74,7 @@ def step(self,state,dt,f,*args,**kwargs):
             for field in extra:
                 setattr(current,field.name,_sum(getattr(ref,field.name),updates,tab.abar[i],field.metadata['update_key'],dt))
         update,aux=evaluate(stage);updates.append(update);auxes.append(aux)
-    output=base.initializeNewState(*args,**kwargs);output.t=float(base.t+dt)
+    output=base.initializeNewState(*args,**kwargs);output.t=base.t+dt
     current=get_reference_state(output)
     setattr(current,position.name,_sum(q0+dt*v0,updates,tab.b,velocity.metadata['update_key'],dt*dt))
     setattr(current,velocity.name,_sum(v0,updates,tab.bp,velocity.metadata['update_key'],dt))

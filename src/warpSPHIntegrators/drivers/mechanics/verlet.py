@@ -1,5 +1,5 @@
 """Numerical stepping for verlet; configuration and coefficients are supplied separately."""
-from warpSPHIntegrators.state.lifecycle import applyPositionUpdate, applyQuantityUpdate, applyStateUpdate, applyVelocityUpdate, finalizeSystem, initializeSystem, unpack_prior_step, updateStep, hostTime
+from warpSPHIntegrators.state.lifecycle import applyPositionUpdate, applyQuantityUpdate, applyStateUpdate, applyVelocityUpdate, finalizeSystem, initializeSystem, unpack_prior_step, updateStep
 from warpSPHIntegrators.state.specs import explicit_step, semi_implicit_position_step, verlet_position_step, IntegrationResult, StageResult
 from warpSPHIntegrators.state.drift import acceleration_of, add_to_drift_fields, drift_fields_active, drift_rates, kinematic_part, nonkinematic_part, set_drift_fields, velocity_of
 from torch.profiler import record_function
@@ -14,7 +14,7 @@ def leapFrog(state, dt, f, *args, **kwargs):
     with record_function("[Integration] Leap Frog"):
         with record_function("[Integration] Leap Frog: k0"):
             currentState = state.initializeNewState(*args, **kwargs)
-            currentState.t = float(state.t)
+            currentState.t = state.t
             if priorStep is None:
                 if verbose:
                     print(f"[Integrator] No priorStep provided, computing k0 and r0 using updateStep.")
@@ -30,7 +30,7 @@ def leapFrog(state, dt, f, *args, **kwargs):
                 k0,
                 verlet_position_step(dt, update_velocity_dt=0.5 * dt**2),
             )
-            driftedState.t = float(state.t + dt)
+            driftedState.t = state.t + dt
             drift = drift_fields_active(state, **kwargs)
             if drift:
                 # The positions drift with v_h = v^n + dt/2 a^n (that is what
@@ -61,7 +61,7 @@ def leapFrog(state, dt, f, *args, **kwargs):
                                  (dt / 2, nonKin0), (dt / 2, nonkinematic_part(state, k1)))
             else:
                 applyQuantityUpdate(finalState, [k0, k1], explicit_step([0.5 * dt, 0.5 * dt]))
-            finalState.t = float(state.t + dt)
+            finalState.t = state.t + dt
             
             rs = [r0, r1]
             ks = [k0, k1]
@@ -83,7 +83,7 @@ def symplecticEuler(state, dt, f, *args, **kwargs):
             if priorStep is None:
                 with record_function("[Integration] Symplectic Euler: Current State Initialization"):
                     currentState = state.initializeNewState(*args, **kwargs)
-                    currentState.t = hostTime(state.t)
+                    currentState.t = state.t
                 if verbose:
                     print(f"[Integrator] No priorStep provided, computing k0 and r0 using updateStep.")
                 k0, r0 = updateStep(state, currentState, dt/2, f, *args, **kwargs)
@@ -92,7 +92,7 @@ def symplecticEuler(state, dt, f, *args, **kwargs):
             with record_function("[Integration] Symplectic Euler: Half State Initialization"):
                 halfState = state.initializeNewState(*args, **kwargs)
             applyStateUpdate(halfState, k0, explicit_step(dt / 2), **kwargs)
-            halfState.t = hostTime(state.t + dt / 2)
+            halfState.t = state.t + dt / 2
 
         with record_function("[Integration] Symplectic Euler: k1"):
             k1, r1 = updateStep(state, halfState, dt / 2, f, *args, **kwargs)
@@ -132,7 +132,7 @@ def symplecticEuler(state, dt, f, *args, **kwargs):
                 add_to_drift_fields(finalState,
                                     (dt, drift_rates(halfState, vBar, r1, **kwargs)),
                                     (-dt, kinematic_part(state, k1)))
-            finalState.t = hostTime(state.t + dt)
+            finalState.t = state.t + dt
 
             rs = [r0, r1]
             ks = [k0, k1]
@@ -160,7 +160,7 @@ def velocityVerlet(state, dt, f, *args, **kwargs):
         with record_function("[Integration] Velocity Verlet: k0"):
             if priorStep is None:
                 currentState = state.initializeNewState(*args, **kwargs)
-                currentState.t = float(state.t)
+                currentState.t = state.t
                 k0, r0 = updateStep(state, currentState, dt/2, f, *args, **kwargs)
             else:
                 k0, r0 = unpack_prior_step(priorStep, verbose)
@@ -169,7 +169,7 @@ def velocityVerlet(state, dt, f, *args, **kwargs):
             driftedState = state.initializeNewState(*args, **kwargs)
             applyVelocityUpdate(driftedState, k0, explicit_step(dt / 2))
             applyPositionUpdate(driftedState, k0, semi_implicit_position_step(dt))
-            driftedState.t = float(state.t + dt)
+            driftedState.t = state.t + dt
             drift = drift_fields_active(state, **kwargs)
             if drift:
                 # Drift fields (drift.py) move with the drift velocity v_h, so the
@@ -195,7 +195,7 @@ def velocityVerlet(state, dt, f, *args, **kwargs):
             else:
                 applyQuantityUpdate(finalState, k1, explicit_step(dt))
 
-            finalState.t = float(state.t + dt)
+            finalState.t = state.t + dt
             rs = [r0, r1]
             ks = [k0, k1]
             finalizeSystem(finalState, state, dt, rs, ks, [1/2, 1/2],

@@ -120,7 +120,7 @@ def _explicit_evaluations(initial_state, dt, explicit_rhs, states, *args, **kwar
     for state in states:
         buffer = initial_state.initializeNewState(*args, **kwargs)
         _copy_integrated(buffer, state)
-        buffer.t = float(state.t)
+        buffer.t = state.t
         update, aux = updateStep(initial_state, buffer, dt, explicit_rhs, *args, **kwargs)
         updates.append(update)
         auxes.append(aux)
@@ -168,10 +168,10 @@ def SBDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory]
             for weight, update in zip(extrap, updates):
                 base_state = updateStateEuler(base_state, update, weight * beta * dt,
                                               copyState=False, **kwargs)
-        base_state.t = float(initial_state.t + dt)
+        base_state.t = initial_state.t + dt
 
         def step(stage):
-            stage.t = float(initial_state.t + dt)
+            stage.t = initial_state.t + dt
             update, _ = updateStep(initial_state, stage, dt, implicit_rhs, *args, **kwargs)
             return updateStateEuler(base_state, update, beta * dt, copyState=True, **kwargs)
 
@@ -184,12 +184,12 @@ def SBDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory]
         # Endpoint evaluation of the combined f (history entry + StageResult),
         # the same single evaluation the BDF driver makes.
         stage_state = _copy_integrated(base_state, solve_result.y)
-        stage_state.t = float(initial_state.t + dt)
+        stage_state.t = initial_state.t + dt
         last_update, last_aux = updateStep(initial_state, stage_state, dt, f, *args, **kwargs)
         extra_evals += 1
 
         new_state = solve_result.y
-        new_state.t = float(initial_state.t + dt)
+        new_state.t = initial_state.t + dt
         diag = record_solve_diagnostics(solve_result)
         if diag is not None:
             diag = dataclasses.replace(diag, rhs_evaluations=diag.rhs_evaluations + extra_evals)
@@ -226,7 +226,7 @@ def CNAB2(initial_state, dt, f, *args, history: Optional[StepHistory] = None,
         extra_evals = 0
         explicit_auxes = []
         start_buf = initial_state.initializeNewState(*args, **kwargs)
-        start_buf.t = float(initial_state.t)
+        start_buf.t = initial_state.t
         implicit_start, _ = updateStep(initial_state, start_buf, dt, implicit_rhs, *args, **kwargs)
         base_state = updateStateEuler(base_state, implicit_start, 0.5 * dt,
                                       copyState=False, **kwargs)
@@ -239,10 +239,10 @@ def CNAB2(initial_state, dt, f, *args, history: Optional[StepHistory] = None,
             for weight, update in zip([3.0 / 2.0, -1.0 / 2.0], updates):
                 base_state = updateStateEuler(base_state, update, weight * dt,
                                               copyState=False, **kwargs)
-        base_state.t = float(initial_state.t + dt)
+        base_state.t = initial_state.t + dt
 
         def step(stage):
-            stage.t = float(initial_state.t + dt)
+            stage.t = initial_state.t + dt
             update, _ = updateStep(initial_state, stage, dt, implicit_rhs, *args, **kwargs)
             return updateStateEuler(base_state, update, 0.5 * dt, copyState=True, **kwargs)
 
@@ -253,12 +253,12 @@ def CNAB2(initial_state, dt, f, *args, history: Optional[StepHistory] = None,
             step, base_state, norm, **kwargs.get('solver_opts', {}))
 
         stage_state = _copy_integrated(base_state, solve_result.y)
-        stage_state.t = float(initial_state.t + dt)
+        stage_state.t = initial_state.t + dt
         last_update, last_aux = updateStep(initial_state, stage_state, dt, f, *args, **kwargs)
         extra_evals += 1
 
         new_state = solve_result.y
-        new_state.t = float(initial_state.t + dt)
+        new_state.t = initial_state.t + dt
         diag = record_solve_diagnostics(solve_result)
         if diag is not None:
             diag = dataclasses.replace(diag, rhs_evaluations=diag.rhs_evaluations + extra_evals)
@@ -325,7 +325,7 @@ def CNLF2(initial_state,dt,f,*args,history=None,solver=None,restart_history=Fals
     context['uid']=snapshot_state(new_uid)
     context['layout']=tuple((name,tuple(getattr(ref,name).shape),str(getattr(ref,name).dtype)) for name in integrated_field_names(base))
     resolved=resolve(f,scheme_name='CNLF2')
-    implicit_stage=base.initializeNewState(*args,**kwargs);implicit_stage.t=float(base.t)
+    implicit_stage=base.initializeNewState(*args,**kwargs);implicit_stage.t=base.t
     current_i,current_aux=updateStep(base,implicit_stage,dt,resolved.implicit,*args,**kwargs)
     extra_evaluations=1
     known=base.initializeNewState(*args,**kwargs)
@@ -335,23 +335,23 @@ def CNLF2(initial_state,dt,f,*args,history=None,solver=None,restart_history=Fals
         known=updateStateEuler(known,latest.update,dt,copyState=False,**kwargs)
         updates.append(latest.update);auxes.append(latest.aux);weights.append(1.)
     if resolved.explicit is not None:
-        explicit_stage=base.initializeNewState(*args,**kwargs);explicit_stage.t=float(base.t)
+        explicit_stage=base.initializeNewState(*args,**kwargs);explicit_stage.t=base.t
         current_e,explicit_aux=updateStep(base,explicit_stage,dt,resolved.explicit,*args,**kwargs)
         extra_evaluations+=1
         factor=2. if warm else 1.
         known=updateStateEuler(known,current_e,factor*dt,copyState=False,**kwargs)
         updates.append(current_e);auxes.append(explicit_aux);weights.append(factor)
-    known.t=float(base.t+dt)
+    known.t=base.t+dt
     def step(guess):
-        guess.t=float(base.t+dt)
+        guess.t=base.t+dt
         update,_=updateStep(base,guess,dt,resolved.implicit,*args,**kwargs)
         output=updateStateEuler(known,update,dt,copyState=True,**kwargs)
-        output.t=float(base.t+dt)
+        output.t=base.t+dt
         return output
     def norm(new,old):return state_norm(state_difference(new,old),1e-3,1e-6,reference=old)
     solved=(solver or JFNKSolver(tol=1e-12,newton_tol=1e-7)).solve(
         step,known,norm,**kwargs.get('solver_opts',{}))
-    output=solved.y;output.t=float(base.t+dt)
+    output=solved.y;output.t=base.t+dt
     diag=record_solve_diagnostics(solved)
     diag=dataclasses.replace(diag,rhs_evaluations=diag.rhs_evaluations+extra_evaluations)
     candidate=IntegrationResult(output,history=accepted_history,solver_diagnostics=diag)
@@ -374,6 +374,6 @@ def CNLF2(initial_state,dt,f,*args,history=None,solver=None,restart_history=Fals
         candidate=IntegrationResult(output,stages=stages,history=accepted_history,solver_diagnostics=diag)
         if not assess_step(candidate).successful:return candidate
     finalizeSystem(output,base,dt,auxes,updates,weights,*args,lastStageSystem=endpoint,**kwargs)
-    snapshot=base.initializeNewState(*args,**kwargs);snapshot.t=float(base.t)
+    snapshot=base.initializeNewState(*args,**kwargs);snapshot.t=base.t
     next_history=history.pushed(HistoryEntry(float(base.t),dt,current_i,current_aux,snapshot),context=context)
     return IntegrationResult(output,stages=stages,history=next_history,solver_diagnostics=diag)

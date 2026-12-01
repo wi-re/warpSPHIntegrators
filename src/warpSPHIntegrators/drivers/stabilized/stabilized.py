@@ -23,12 +23,12 @@ def step(self,state,dt,f,*args,**kwargs):
     if not math.isfinite(float(base.t)):raise ValueError('finite initial time required')
     initializeSystem(base,dt,*args,**kwargs)
     s=self.stage_count(dt);coeff=stabilized_coefficients(self.family,s)
-    y0=base.initializeNewState(*args,**kwargs);y0.t=float(base.t)
+    y0=base.initializeNewState(*args,**kwargs);y0.t=base.t
     f0,r0=updateStep(base,y0,dt,f,*args,**kwargs)
     updates=[f0];auxes=[r0]
     previous2=y0
     previous=updateStateEuler(base.initializeNewState(*args,**kwargs),f0,dt*coeff.mtilde[1],copyState=False,**kwargs)
-    previous.t=float(base.t+dt*coeff.c[1])
+    previous.t=base.t+dt*coeff.c[1]
     for j in range(2,s+1):
         derivative,aux=updateStep(base,previous,dt,f,*args,**kwargs)
         updates.append(derivative);auxes.append(aux)
@@ -45,8 +45,8 @@ def step(self,state,dt,f,*args,**kwargs):
         for name,value in combined.items():setattr(ref,name,value)
         current=updateStateEuler(current,derivative,dt*coeff.mtilde[j],copyState=False,**kwargs)
         if coeff.gtilde[j]:current=updateStateEuler(current,f0,dt*coeff.gtilde[j],copyState=False,**kwargs)
-        current.t=float(base.t+dt*coeff.c[j]);previous2,previous=previous,current
-    output=previous;output.t=float(base.t+dt)
+        current.t=base.t+dt*coeff.c[j];previous2,previous=previous,current
+    output=previous;output.t=base.t+dt
     endpoint=output.initializeNewState(*args,**kwargs);endpoint.t=output.t
     derivative,aux=updateStep(base,endpoint,dt,f,*args,**kwargs)
     updates.append(derivative);auxes.append(aux)

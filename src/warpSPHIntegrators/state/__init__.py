@@ -51,8 +51,6 @@ _EXPORTS = {
  'applyPositionUpdate': ('warpSPHIntegrators.state.lifecycle', 'applyPositionUpdate'),
  'applyVelocityUpdate': ('warpSPHIntegrators.state.lifecycle', 'applyVelocityUpdate'),
  'applyQuantityUpdate': ('warpSPHIntegrators.state.lifecycle', 'applyQuantityUpdate'),
- 'deferHostTime': ('warpSPHIntegrators.state.lifecycle', 'deferHostTime'),
- 'hostTime': ('warpSPHIntegrators.state.lifecycle', 'hostTime'),
  'update_component': ('warpSPHIntegrators.state.fields', 'update_component'),
  'update_position': ('warpSPHIntegrators.state.fields', 'update_position'),
  'Stepper': ('warpSPHIntegrators.state.contracts', 'Stepper'),

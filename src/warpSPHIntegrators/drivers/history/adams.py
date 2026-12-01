@@ -133,14 +133,14 @@ def AdamsBashforth(initialState, dt, f, order: int, *args,
         beta = getABCoefficients(order)
 
         currentState = initialState.initializeNewState(*args, **kwargs)
-        currentState.t = float(initialState.t)
+        currentState.t = initialState.t
         k_n, r_n = updateStep(initialState, currentState, dt, f, *args, **kwargs)
 
         hist_ks = [e.update for e in reversed(history.entries)][:needed]
         ks = [k_n] + hist_ks
 
         new_state = _weighted_update(initialState, ks, beta, dt, *args, **kwargs)
-        new_state.t = float(initialState.t + dt)
+        new_state.t = initialState.t + dt
         finalizeSystem(new_state, initialState, dt, [r_n], ks, beta,
                        *args, lastStageSystem=currentState, **kwargs)
 
@@ -175,14 +175,14 @@ def AdamsBashforthMoulton(initialState, dt, f, order: int, *args,
         gamma = getAMCoefficients(order)
 
         currentState = initialState.initializeNewState(*args, **kwargs)
-        currentState.t = float(initialState.t)
+        currentState.t = initialState.t
         k_n, r_n = updateStep(initialState, currentState, dt, f, *args, **kwargs)
 
         hist_ks = [e.update for e in reversed(history.entries)][:needed]
 
         with record_function(f"[Integration] ABM{order}: Predict"):
             y_pred = _weighted_update(initialState, [k_n] + hist_ks, beta, dt, *args, **kwargs)
-            y_pred.t = float(initialState.t + dt)
+            y_pred.t = initialState.t + dt
 
         with record_function(f"[Integration] ABM{order}: Evaluate"):
             k_pred, r_pred = updateStep(initialState, y_pred, dt, f, *args, **kwargs)
@@ -191,7 +191,7 @@ def AdamsBashforthMoulton(initialState, dt, f, order: int, *args,
             # order points total: k_pred (new), k_n (current), then order-2 older ones.
             ks_correct = [k_pred, k_n] + hist_ks[:order - 2]
             new_state = _weighted_update(initialState, ks_correct, gamma, dt, *args, **kwargs)
-            new_state.t = float(initialState.t + dt)
+            new_state.t = initialState.t + dt
             # y_pred, not currentState: it is the buffer the *last* evaluation ran on,
             # so it carries this step's `copied` fields (see butcher.RungeKuttaB's own
             # `lastStageState` convention).
@@ -243,7 +243,7 @@ def AdamsMoulton(initialState, dt, f, order: int, *args,
         gamma = getAMCoefficients(order)
 
         currentState = initialState.initializeNewState(*args, **kwargs)
-        currentState.t = float(initialState.t)
+        currentState.t = initialState.t
         k_n, r_n = updateStep(initialState, currentState, dt, f, *args, **kwargs)
 
         hist_ks = [e.update for e in reversed(history.entries)][:needed]
@@ -253,14 +253,14 @@ def AdamsMoulton(initialState, dt, f, order: int, *args,
             # derivatives, weighted by gamma[1:].
             known_part = _weighted_update(
                 initialState, [k_n] + hist_ks[:order - 2], gamma[1:], dt, *args, **kwargs)
-            known_part.t = float(initialState.t + dt)
+            known_part.t = initialState.t + dt
 
         if predictor:
             # Matching AB predictor: the same fresh f^n plus the full order-1
             # history, weighted by the AB coefficients of this order.
             initial_guess = _weighted_update(
                 initialState, [k_n] + hist_ks, getABCoefficients(order), dt, *args, **kwargs)
-            initial_guess.t = float(initialState.t + dt)
+            initial_guess.t = initialState.t + dt
         else:
             # Not aliased with the step's fixed-point base: JFNK hands the
             # initial guess back as the first stage and lifecycle hooks may
@@ -269,7 +269,7 @@ def AdamsMoulton(initialState, dt, f, order: int, *args,
             _copy_integrated(initial_guess, known_part)
 
         def step(stage):
-            stage.t = float(initialState.t + dt)
+            stage.t = initialState.t + dt
             update, _ = updateStep(initialState, stage, dt, f, *args, **kwargs)
             return updateStateEuler(known_part, update, gamma[0] * dt, copyState=True, **kwargs)
 
@@ -282,11 +282,11 @@ def AdamsMoulton(initialState, dt, f, order: int, *args,
 
         stage_state = known_part.initializeNewState(*args, **kwargs)
         _copy_integrated(stage_state, solve_result.y)
-        stage_state.t = float(initialState.t + dt)
+        stage_state.t = initialState.t + dt
         last_update, last_aux = updateStep(initialState, stage_state, dt, f, *args, **kwargs)
 
         new_state = solve_result.y
-        new_state.t = float(initialState.t + dt)
+        new_state.t = initialState.t + dt
         finalizeSystem(new_state, initialState, dt, last_aux, last_update,
                        *args, lastStageSystem=stage_state, **kwargs)
 

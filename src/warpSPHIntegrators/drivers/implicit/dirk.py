@@ -113,7 +113,7 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
             with record_function(f"[Integration] DIRK: stage {i}"):
                 a_row = tableau.a[i, :i]
                 a_ii = tableau.a[i, i]
-                t_i = float(initialState.t + c_i * dt)
+                t_i = initialState.t + c_i * dt
 
                 base_state = initialState.initializeNewState(*args, **kwargs)
                 for j, a_ij in enumerate(a_row):
@@ -200,7 +200,7 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
         with record_function("[Integration] DIRK: Update"):
             if not isinstance(tableau.b, tuple):
                 new_state = _weighted_update(initialState, ks, tableau.b, dt, *args, **kwargs)
-                new_state.t = float(initialState.t + dt)
+                new_state.t = initialState.t + dt
                 if _finalize:
                     finalizeSystem(new_state, initialState, dt, rs, ks, tableau.b,
                                    *args, lastStageSystem=lastStageState, **kwargs)
@@ -210,7 +210,7 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
 
             b_main, b_embedded = tableau.b
             new_state = _weighted_update(initialState, ks, b_main, dt, *args, **kwargs)
-            new_state.t = float(initialState.t + dt)
+            new_state.t = initialState.t + dt
             error = _error_estimate(initialState, ks, b_main, b_embedded, dt, *args, **kwargs)
             if _finalize:
                 finalizeSystem(new_state, initialState, dt, rs, ks, b_main,

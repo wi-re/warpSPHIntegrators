@@ -54,7 +54,7 @@ def PEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state1, state, None, xi * dt, **kwargs)
             applyPositionUpdate(state1, [], semi_implicit_position_step(xi * dt))
-            state1.t = float(state.t + xi * dt)
+            state1.t = state.t + xi * dt
             k0, r0 = updateStep(state, state1, xi * dt, f, *args, **kwargs)
             if drift:
                 _driftEnd(state1, xi * dt, kin, kinematic_part(state, k0))
@@ -66,7 +66,7 @@ def PEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state2, state1, r0, chi * dt, **kwargs)
             applyPositionUpdate(state2, [], semi_implicit_position_step(chi * dt))
-            state2.t = float(state1.t + chi * dt)
+            state2.t = state1.t + chi * dt
             k1, r1 = updateStep(state, state2, chi * dt, f, *args, **kwargs)
             if drift:
                 _driftEnd(state2, chi * dt, kin, kinematic_part(state, k1))
@@ -78,7 +78,7 @@ def PEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state3, state2, r1, (1 - 2 * (chi + xi)) * dt, **kwargs)
             applyPositionUpdate(state3, [], semi_implicit_position_step((1 - 2 * (chi + xi)) * dt))
-            state3.t = float(state2.t + (1 - 2 * (chi + xi)) * dt)
+            state3.t = state2.t + (1 - 2 * (chi + xi)) * dt
             k2, r2 = updateStep(state, state3, (1 - 2 * (chi + xi)) * dt, f, *args, **kwargs)
             if drift:
                 _driftEnd(state3, (1 - 2 * (chi + xi)) * dt, kin, kinematic_part(state, k2))
@@ -90,7 +90,7 @@ def PEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(finalState, state3, r2, chi * dt, **kwargs)
             applyPositionUpdate(finalState, [], semi_implicit_position_step(chi * dt))
-            finalState.t = float(state3.t + chi * dt)
+            finalState.t = state3.t + chi * dt
             k3, r3 = updateStep(state, finalState, chi * dt, f, *args, **kwargs)
             if drift:
                 _driftEnd(finalState, chi * dt, kin, kinematic_part(state, k3))
@@ -104,7 +104,7 @@ def PEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 _driftEnd(finalState, xi * dt, kin,
                           drift_rates(finalState, velocity_of(finalState), r3, **kwargs))
-            finalState.t = float(state.t + dt)
+            finalState.t = state.t + dt
             rs = [r0, r1, r2, r3]
             ks = [k0, k1, k2, k3]
             # No lastStageSystem: PEFRL's final state *is* the buffer the last
@@ -137,7 +137,7 @@ def VEFRL(state, dt, f, *args, **kwargs):
         drift = drift_fields_active(state, **kwargs)
         with record_function("[Integration] VEFRL: Step 1"):
             state0 = state.initializeNewState(*args, **kwargs)
-            state0.t = float(state.t)
+            state0.t = state.t
             k0, r0 = updateStep(state, state0, xi * dt, f, *args, **kwargs)
             state1 = state.initializeNewState(*args, **kwargs)
             applyVelocityUpdate(state1, k0, explicit_step(xi * dt))
@@ -145,7 +145,7 @@ def VEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state1, state0, r0, half_drift, **kwargs)
             applyPositionUpdate(state1, [], semi_implicit_position_step(half_drift))
-            state1.t = float(state.t + half_drift)
+            state1.t = state.t + half_drift
 
         with record_function("[Integration] VEFRL: Step 2"):
             k1, r1 = updateStep(state, state1, chi * dt, f, *args, **kwargs)
@@ -157,7 +157,7 @@ def VEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state2, state1, r1, lamda * dt, **kwargs)
             applyPositionUpdate(state2, [], semi_implicit_position_step(lamda * dt))
-            state2.t = float(state1.t + lamda * dt)
+            state2.t = state1.t + lamda * dt
 
         with record_function("[Integration] VEFRL: Step 3"):
             k2, r2 = updateStep(state, state2, (1 - 2 * (chi + xi)) * dt, f, *args, **kwargs)
@@ -169,7 +169,7 @@ def VEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state3, state2, r2, lamda * dt, **kwargs)
             applyPositionUpdate(state3, [], semi_implicit_position_step(lamda * dt))
-            state3.t = float(state2.t + lamda * dt)
+            state3.t = state2.t + lamda * dt
 
         with record_function("[Integration] VEFRL: Step 4"):
             k3, r3 = updateStep(state, state3, chi * dt, f, *args, **kwargs)
@@ -181,7 +181,7 @@ def VEFRL(state, dt, f, *args, **kwargs):
             if drift:
                 kin = _driftStart(state4, state3, r3, half_drift, **kwargs)
             applyPositionUpdate(state4, [], semi_implicit_position_step(half_drift))
-            state4.t = float(state3.t + half_drift)
+            state4.t = state3.t + half_drift
 
         with record_function("[Integration] VEFRL: Step 5"):
             k4, r4 = updateStep(state, state4, xi * dt, f, *args, **kwargs)
@@ -191,7 +191,7 @@ def VEFRL(state, dt, f, *args, **kwargs):
             finalState = state4.initializeNewState(*args, **kwargs)
             applyVelocityUpdate(finalState, k4, explicit_step(xi * dt))
             applyQuantityUpdate(finalState, _kick(state, k4, drift), explicit_step(xi * dt))
-            finalState.t = float(state.t + dt)
+            finalState.t = state.t + dt
             rs = [r0, r1, r2, r3, r4]
             ks = [k0, k1, k2, k3, k4]
             finalizeSystem(finalState, state, dt, rs, ks, [],

@@ -31,15 +31,15 @@ def IMEXEuler(initial_state, dt, f, *args, solver: Optional[NonlinearSolver] = N
     base_state = initial_state.initializeNewState(*args, **kwargs)
     if explicit_rhs is not None:
         explicit_stage = initial_state.initializeNewState(*args, **kwargs)
-        explicit_stage.t = float(initial_state.t)
+        explicit_stage.t = initial_state.t
         explicit_update, explicit_aux = updateStep(
             initial_state, explicit_stage, dt, explicit_rhs, *args, **kwargs
         )
         base_state = updateStateEuler(initial_state, explicit_update, dt, copyState=True, **kwargs)
-    base_state.t = float(initial_state.t + dt)
+    base_state.t = initial_state.t + dt
 
     def step(stage):
-        stage.t = float(initial_state.t + dt)
+        stage.t = initial_state.t + dt
         implicit_update, _ = updateStep(initial_state, stage, dt, implicit_rhs, *args, **kwargs)
         return updateStateEuler(base_state, implicit_update, dt, copyState=True, **kwargs)
 
@@ -48,11 +48,11 @@ def IMEXEuler(initial_state, dt, f, *args, solver: Optional[NonlinearSolver] = N
 
     solve_result = (solver or JFNKSolver()).solve(step, base_state, norm, **kwargs.get('solver_opts', {}))
     last_stage = _copy_integrated(base_state, solve_result.y)
-    last_stage.t = float(initial_state.t + dt)
+    last_stage.t = initial_state.t + dt
     implicit_update, implicit_aux = updateStep(initial_state, last_stage, dt, implicit_rhs, *args, **kwargs)
 
     new_state = solve_result.y
-    new_state.t = float(initial_state.t + dt)
+    new_state.t = initial_state.t + dt
     aux = (explicit_aux, implicit_aux)
     finalizeSystem(new_state, initial_state, dt, aux, implicit_update,
                    lastStageSystem=last_stage, **kwargs)

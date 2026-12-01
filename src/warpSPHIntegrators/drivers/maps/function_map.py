@@ -35,7 +35,7 @@ def step(self,state,dt,f,*args,**kwargs):
     if float(base.t)!=start:raise ValueError('FunctionMap initialize must preserve time')
     anchor=flatten_integrated(base).clone();layout=_layout(base)
     uid=snapshot_state(getattr(get_reference_state(base),'uid',None))
-    stage=base.initializeNewState(*args,**kwargs);stage.t=float(start+dt)
+    stage=base.initializeNewState(*args,**kwargs);stage.t=start+dt
     preprocessSystem(stage,base,dt,*args,**kwargs)
     def compatible(value):
         return (float(value.t)==float(start+dt) and _layout(value)==layout

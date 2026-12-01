@@ -110,7 +110,7 @@ def _additive_error_estimate(initialState, ks_exp, ks_imp, b_exp, b_imp, d_exp, 
     y_main = _additive_weighted_update(initialState, ks_exp, ks_imp, b_exp, b_imp, dt, *args, **kwargs)
     y_embed = _additive_weighted_update(initialState, ks_exp, ks_imp, d_exp, d_imp, dt, *args, **kwargs)
     error = state_difference(y_main, y_embed)
-    error.t = float(initialState.t + dt)
+    error.t = initialState.t + dt
     return error
 
 
@@ -151,7 +151,7 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
         for i, c_i in enumerate(tableau.c):
             with record_function(f"[Integration] {name}: stage {i}"):
                 a_ii = tableau.a_implicit[i, i]
-                t_i = float(initialState.t + c_i * dt)
+                t_i = initialState.t + c_i * dt
 
                 base_state = initialState.initializeNewState(*args, **kwargs)
                 for j in range(i):
@@ -245,7 +245,7 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
             new_state = _additive_weighted_update(
                 initialState, ks_exp, ks_imp, tableau.b_explicit, tableau.b_implicit,
                 dt, *args, **kwargs)
-            new_state.t = float(initialState.t + dt)
+            new_state.t = initialState.t + dt
             error = _additive_error_estimate(
                 initialState, ks_exp, ks_imp,
                 tableau.b_explicit, tableau.b_implicit,

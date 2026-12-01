@@ -10,11 +10,11 @@ def integrateExplicitEuler(state, dt, f, *args, **kwargs):
     with record_function("[Integration] Explicit Euler"):
         with record_function("[Integration] Explicit Euler: Eval"):
             currentState = state.initializeNewState(*args, **kwargs)
-            currentState.t = float(state.t)
+            currentState.t = state.t
             k1, r1 = updateStep(state, currentState, dt, f, *args, **kwargs)
         with record_function("[Integration] Explicit Euler: Update"):
             newState = updateStateEuler(state, k1, dt, **kwargs)
-            newState.t = float(state.t + dt)
+            newState.t = state.t + dt
             finalizeSystem(newState, state, dt, [r1], [k1], [1],
                            *args, lastStageSystem=currentState, **kwargs)
         return IntegrationResult(state=newState, stages=[StageResult(aux=r1, update=k1)])
@@ -25,7 +25,7 @@ def integrateSemiImplicitEuler(state, dt, f, *args, **kwargs):
     with record_function("[Integration] Semi-Implicit Euler"):
         with record_function("[Integration] Semi-Implicit Euler: Eval"):
             currentState = state.initializeNewState(*args, **kwargs)
-            currentState.t = float(state.t)
+            currentState.t = state.t
             k1, r1 = updateStep(state, currentState, dt, f, *args, **kwargs)
         with record_function("[Integration] Semi-Implicit Euler: Update"):
             newState = updateStateSemiImplicitEuler(state, k1, dt, **kwargs)
@@ -36,7 +36,7 @@ def integrateSemiImplicitEuler(state, dt, f, *args, **kwargs):
                 set_drift_fields(newState, state,
                                  (dt, drift_rates(currentState, velocity_of(newState), r1, **kwargs)),
                                  (dt, nonkinematic_part(state, k1)))
-            newState.t = float(state.t + dt)
+            newState.t = state.t + dt
             finalizeSystem(newState, state, dt, [r1], [k1], [1],
                            *args, lastStageSystem=currentState, **kwargs)
         return IntegrationResult(state=newState, stages=[StageResult(aux=r1, update=k1)])

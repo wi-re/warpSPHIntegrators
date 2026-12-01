@@ -181,5 +181,5 @@ def dormand_prince_dense_output(state, stages, dt: float, theta: float,
                    + _DP5_DENSE_P[:, 3] * theta ** 4)
     ks = [s.update for s in stages]
     new_state = _weighted_update(state, ks, weights, dt, *args, **kwargs)
-    new_state.t = float(state.t + theta * dt)
+    new_state.t = state.t + theta * dt
     return new_state

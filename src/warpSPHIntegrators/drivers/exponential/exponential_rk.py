@@ -37,7 +37,7 @@ def step(self,state,dt,f,*args,f_t=None,ft_eps=None,**kwargs):
     hook=getattr(base.finalize,'__func__',None)
     if not kwargs.get('_composition_substep',False) and hook is not BaseIntegrationSystem.finalize and not getattr(base,'exponential_compatible',False):
         raise TypeError('Custom finalize requires exponential_compatible=True and ExponentialQuadrature support')
-    initializeSystem(base,dt,*args,**kwargs);t=float(base.t);y=flatten_integrated(base)
+    initializeSystem(base,dt,*args,**kwargs);t=base.t;y=flatten_integrated(base)
     if not math.isfinite(t):raise ValueError('finite initial time required')
     ref=get_reference_state(base);names=tuple(integrated_field_names(base));declared={v.name:v for v in fields(ref)}
     if not y.numel() or any(not isinstance(getattr(ref,n),torch.Tensor) or not getattr(ref,n).is_floating_point()
@@ -57,7 +57,7 @@ def step(self,state,dt,f,*args,f_t=None,ft_eps=None,**kwargs):
         stage=anchor.initializeNewState(*args,**kwargs);current=get_reference_state(stage);offset=0
         for n in names:
             template=getattr(ref,n);size=template.numel();setattr(current,n,value[offset:offset+size].reshape(template.shape));offset+=size
-        stage.t=float(time)
+        stage.t=time
         update,aux=updateStep(anchor,stage,dt,f,*args,**kwargs)
         if not probe:stages.append(StageResult(aux,update));endpoint=stage
         return flat(update)
@@ -124,7 +124,7 @@ def step(self,state,dt,f,*args,f_t=None,ft_eps=None,**kwargs):
         rates.append(rate if semilinear else torch.cat((rate.new_tensor([dt]),rate)))
     delta=combine(program['output'],increment=True);output=start+delta
     values=output if semilinear else output[1:]
-    result_state=unflatten_integrated(values,base);result_state.t=float(t+dt)
+    result_state=unflatten_integrated(values,base);result_state.t=t+dt
     defect=None
     if program['error'] is not None:
         err=combine(program['error']);err=err if semilinear else err[1:]

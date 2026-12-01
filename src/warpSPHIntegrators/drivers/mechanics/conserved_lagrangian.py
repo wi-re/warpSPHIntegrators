@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from torch.profiler import record_function
 from warpSPHIntegrators.state.fields import get_reference_state, get_tagged_attr, set_tagged_attr
-from warpSPHIntegrators.state.lifecycle import initializeSystem, updateStep, finalizeSystem, hostTime, reject_prior_step
+from warpSPHIntegrators.state.lifecycle import initializeSystem, updateStep, finalizeSystem, reject_prior_step
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 
 
@@ -64,7 +64,7 @@ def step(method, state, dt, rhs, *args, **kwargs):
     def build(positions, previous):
         stage = previous.initializeNewState(*args, **kw)
         set_tagged_attr(get_reference_state(stage), positions, tag='position')
-        stage.t = hostTime(state.t + dt)
+        stage.t = state.t + dt
         return stage
 
     def rates(stage, quantity, prediction):
@@ -81,6 +81,6 @@ def step(method, state, dt, rhs, *args, **kwargs):
         output = state.initializeNewState(*args, **kw)
         set_tagged_attr(get_reference_state(output), state.wrap_positions(pos + dt * result.dxdt), tag='position')
         set_tagged_attr(get_reference_state(output), Q + dt * result.dQdt, tag='conserved')
-        output.t = hostTime(state.t + dt)
+        output.t = state.t + dt
         finalizeSystem(output, state, dt, returns, updates, weights, *args, lastStageSystem=stages[-1], **kw)
     return IntegrationResult(output, stages=[StageResult(aux=r, update=k) for r, k in zip(returns, updates)])

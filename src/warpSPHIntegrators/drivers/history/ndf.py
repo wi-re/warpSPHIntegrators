@@ -37,7 +37,7 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
     accepted=StepHistory(self.order) if history is None else snapshot_state(history)
     base=snapshot_state(state);ref=get_reference_state(base);flat=flatten_integrated(base)
     if not math.isfinite(float(base.t)):raise ValueError('finite initial time required')
-    start_time=float(base.t)
+    start_time=base.t
     uid=getattr(ref,'uid',None)
     context=dict(method='ndf.v1',order=self.order,layout=_layout(base),uid=snapshot_state(uid),phase='startup')
     valid=not restart_history and accepted.latest is not None and isinstance(accepted.context,dict)
@@ -79,7 +79,7 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         or (uid is None)!=(new_uid is None) or uid is not None and not torch.equal(context['uid'],new_uid)):
         raise ValueError('Warm NDF initialize must preserve integrated fields and particle IDs; restart history')
     context['layout']=_layout(base);context['uid']=snapshot_state(new_uid)
-    start_state=base.initializeNewState(*args,**kwargs);start_state.t=float(base.t)
+    start_state=base.initializeNewState(*args,**kwargs);start_state.t=base.t
     hook=getattr(base.finalize,'__func__',None)
     if hook is not BaseIntegrationSystem.finalize and not getattr(base,'ndf_compatible',False):
         raise TypeError('Custom finalize requires ndf_compatible=True and NDFQuadrature support')
@@ -110,10 +110,10 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
             d=torch.cat((transform.T@d[:self.order],d[self.order:]),dim=0)
         y=flatten_integrated(base);prediction=y+d[:self.order].sum(0)
         phi=sum(_HARMONIC[i]*d[i] for i in range(self.order))
-        known=unflatten_integrated(prediction-self.beta*phi,base);known.t=float(base.t+dt)
+        known=unflatten_integrated(prediction-self.beta*phi,base);known.t=base.t+dt
         guess=unflatten_integrated(prediction,base);guess.t=known.t
         def step(stage):
-            stage.t=float(base.t+dt)
+            stage.t=base.t+dt
             update,_=updateStep(base,stage,dt,f,*args,**kwargs)
             out=updateStateEuler(known,update,self.beta*dt,copyState=True,**kwargs);out.t=known.t
             return out
@@ -122,7 +122,7 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         options['preconditioner_context']={**(options.get('preconditioner_context',getattr(solver,'preconditioner_context',None)) or {}),
             'dt':dt,'stage_index':0,'stage_time':float(base.t+dt),'stage_coefficient':self.beta*dt}
         solved=solver.solve(step,guess,norm,**options)
-        output=solved.y;output.t=float(base.t+dt)
+        output=solved.y;output.t=base.t+dt
         diagnostics=record_solve_diagnostics(solved)
         error=unflatten_integrated(self.error_constant*(flatten_integrated(output)-prediction),base);error.t=output.t
         result=IntegrationResult(output,error=error,history=accepted,solver_diagnostics=diagnostics)

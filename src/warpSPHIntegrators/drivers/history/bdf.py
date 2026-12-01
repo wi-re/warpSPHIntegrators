@@ -99,10 +99,10 @@ def BDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory] 
 
     previous_states = [entry.state for entry in reversed(history.entries)][:needed]
     base_state = _linear_combination(initial_state, zip(state_weights, [initial_state, *previous_states]))
-    base_state.t = float(initial_state.t + dt)
+    base_state.t = initial_state.t + dt
 
     def step(stage):
-        stage.t = float(initial_state.t + dt)
+        stage.t = initial_state.t + dt
         update, _ = updateStep(initial_state, stage, dt, f, *args, **kwargs)
         return updateStateEuler(base_state, update, coefficient * dt, copyState=True, **kwargs)
 
@@ -111,11 +111,11 @@ def BDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory] 
 
     solve_result = (solver or JFNKSolver()).solve(step, base_state, norm, **kwargs.get('solver_opts', {}))
     stage_state = _copy_integrated(base_state, solve_result.y)
-    stage_state.t = float(initial_state.t + dt)
+    stage_state.t = initial_state.t + dt
     last_update, last_aux = updateStep(initial_state, stage_state, dt, f, *args, **kwargs)
 
     new_state = solve_result.y
-    new_state.t = float(initial_state.t + dt)
+    new_state.t = initial_state.t + dt
     finalizeSystem(new_state, initial_state, dt, last_aux, last_update,
                    lastStageSystem=stage_state, **kwargs)
     new_history = history.pushed(HistoryEntry(

@@ -69,7 +69,7 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
         nodes=[0.]+[(entry.t-float(base.t))/dt for entry in partial]
         compared=_weighted_update(base,[first.update]+[entry.update for entry in partial],
                                   adams_weights(nodes),dt,*args,**kwargs)
-        startup_error=state_difference(started.state,compared);startup_error.t=float(base.t+dt)
+        startup_error=state_difference(started.state,compared);startup_error.t=base.t+dt
         next_history=history
         if assess_step(started).successful:
             next_history=history.pushed(HistoryEntry(float(base.t),dt,first.update,first.aux),
@@ -82,7 +82,7 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
     if (_layout(base)!=layout or not torch.equal(before,flatten_integrated(base))
             or (uid is None)!=(new_uid is None) or uid is not None and not torch.equal(context['uid'],new_uid)):
         raise ValueError('Warm Adams initialize must preserve integrated fields and particle IDs; restart history')
-    start=base.initializeNewState(*args,**kwargs);start.t=float(base.t)
+    start=base.initializeNewState(*args,**kwargs);start.t=base.t
     current,aux=updateStep(base,start,dt,rhs,*args,**kwargs)
     past=list(reversed(history.entries))[:needed]
     updates=[current]+[entry.update for entry in past]
@@ -96,14 +96,14 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
         used_updates,used_aux=updates,auxes
     else:
         prediction=_weighted_update(base,updates[:-1],adams_weights(nodes[:-1]),dt,*args,**kwargs)
-        prediction.t=float(base.t+dt)
+        prediction.t=base.t+dt
         predicted,predicted_aux=updateStep(base,prediction,dt,rhs,*args,**kwargs)
         stages.append(StageResult(predicted_aux,predicted))
         used_updates=[predicted]+updates[:-1];used_aux=[predicted_aux]+auxes[:-1]
         weights=adams_weights(np.r_[1.,nodes[:-1]])
         output=_weighted_update(base,used_updates,weights,dt,*args,**kwargs)
         compare=_weighted_update(base,[predicted]+updates,adams_weights(np.r_[1.,nodes]),dt,*args,**kwargs)
-    output.t=float(base.t+dt)
+    output.t=base.t+dt
     error=state_difference(output,compare);error.t=output.t
     endpoint=output.initializeNewState(*args,**kwargs);endpoint.t=output.t
     endpoint_update,endpoint_aux=updateStep(base,endpoint,dt,rhs,*args,**kwargs)
