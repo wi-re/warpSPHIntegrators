@@ -209,5 +209,3 @@ def evaluate_stage(key, initialState, currentState, dt, f, *args, **kwargs):
     
 
 # from warpSPHIntegrators.integration import *
-
-
