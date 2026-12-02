@@ -35,13 +35,28 @@ def _tensor_values(value):
         for item in value:
             yield from _tensor_values(item)
 
-def _finite_integrated(state):
+def _finite_integrated(state, *, check_time=False):
     reference = _maybe_reference_state(state)
-    return all(bool(torch.isfinite(getattr(reference, name)).all())
-               for name in integrated_field_names(state))
+    flags = (torch.isfinite(getattr(reference, name)).all()
+             for name in integrated_field_names(state))
+    if check_time:
+        if isinstance(state.t, torch.Tensor):
+            clock = torch.isfinite(state.t.reshape(()))
+            first = next(flags, None)
+            # Combine the device clock with a field's existing host check.
+            if first is None:
+                return bool(clock)
+            if first.device == clock.device:
+                if not bool(clock & first):
+                    return False
+            elif not bool(clock) or not bool(first):
+                return False
+        elif not math.isfinite(float(state.t)):
+            return False
+    return all(map(bool, flags))
 
 def assess_step(result):
-    finite = (math.isfinite(float(result.state.t)) and _finite_integrated(result.state)
+    finite = (_finite_integrated(result.state, check_time=True)
               and (result.error is None or _finite_integrated(result.error))
               and all(bool(torch.isfinite(value).all()) for stage in result.stages
                       for value in _tensor_values(stage.update)))
