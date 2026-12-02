@@ -70,7 +70,7 @@ def _bootstrap_with_state(initialState, dt, f, history: StepHistory, starter, *a
     result = starter(initialState, dt, f, *args, **kwargs)
     first = result.stages[0]
     new_history = history.pushed(HistoryEntry(
-        t=float(initialState.t), dt=dt, update=first.update, aux=first.aux,
+        t=initialState.t, dt=dt, update=first.update, aux=first.aux,
         state=initialState.initializeNewState(*args, **kwargs),
     ))
     return IntegrationResult(state=result.state, stages=result.stages, history=new_history)
@@ -111,7 +111,7 @@ def SSPRKMSVS32(initialState, dt, f, *args, history: Optional[StepHistory] = Non
                        *args, lastStageSystem=currentState, **kwargs)
 
         new_history = history.pushed(HistoryEntry(
-            t=float(initialState.t), dt=dt, update=k_n, aux=r_n,
+            t=initialState.t, dt=dt, update=k_n, aux=r_n,
             state=initialState.initializeNewState(*args, **kwargs),
         ))
         return IntegrationResult(
@@ -157,7 +157,7 @@ def SSPRKMSVS43(initialState, dt, f, *args, history: Optional[StepHistory] = Non
                        [16.0 / 9.0, 4.0 / 9.0], *args, lastStageSystem=currentState, **kwargs)
 
         new_history = history.pushed(HistoryEntry(
-            t=float(initialState.t), dt=dt, update=k_n, aux=r_n,
+            t=initialState.t, dt=dt, update=k_n, aux=r_n,
             state=initialState.initializeNewState(*args, **kwargs),
         ))
         return IntegrationResult(

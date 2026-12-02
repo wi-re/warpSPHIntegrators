@@ -194,7 +194,7 @@ def DIRK(initialState, dt, f, tableau: butcherTableau, *args,
         def _next_history():
             if history is None:
                 return None
-            entry = HistoryEntry(t=float(initialState.t), dt=dt, update=ks[-1], aux=rs[-1])
+            entry = HistoryEntry(t=initialState.t, dt=dt, update=ks[-1], aux=rs[-1])
             return history.pushed(entry)
 
         with record_function("[Integration] DIRK: Update"):

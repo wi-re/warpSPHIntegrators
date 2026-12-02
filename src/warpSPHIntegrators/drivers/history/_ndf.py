@@ -28,10 +28,10 @@ def _layout(state):
     return tuple((name,tuple(getattr(ref,name).shape),str(getattr(ref,name).dtype))
         for name in integrated_field_names(state))
 
-def _initial_differences(current,entries,h,order):
+def _initial_differences(current,entries,h,order,end_time):
     """Interpolate accepted startup values onto the current uniform virtual grid."""
     values=[flatten_integrated(current)]+[flatten_integrated(entry.state) for entry in reversed(entries)]
-    nodes=[0.]+[(entry.t-float(current.t))/h for entry in reversed(entries)]
+    nodes=[0.]+[(entry.t-end_time)/h for entry in reversed(entries)]
     virtual=[values[0]]
     for j in range(1,order+1):
         value=values[0]

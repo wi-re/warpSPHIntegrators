@@ -238,7 +238,7 @@ def ARK(initialState, dt, f, tableau: AdditiveTableau, *args,
         def _next_history():
             if history is None:
                 return None
-            entry = HistoryEntry(t=float(initialState.t), dt=dt, update=ks_imp[-1], aux=rs_imp[-1])
+            entry = HistoryEntry(t=initialState.t, dt=dt, update=ks_imp[-1], aux=rs_imp[-1])
             return history.pushed(entry)
 
         with record_function(f"[Integration] {name}: Update"):

@@ -64,7 +64,7 @@ def getBDFCoefficients(order: int):
 
 
 def BDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory] = None,
-        solver: Optional[NonlinearSolver] = None, startup=None, **kwargs):
+        solver: Optional[NonlinearSolver] = None, startup=None, history_time=None, **kwargs):
     """One BDF1-BDF5 step, using a high-order starter until history is ready."""
     state_weights, coefficient = getBDFCoefficients(order)
     startup = ('implicit' if order >= 3 else 'explicit') if startup is None else startup
@@ -86,7 +86,7 @@ def BDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory] 
         starter_result = starter(initial_state, dt, f, *args, **starter_options)
         first_stage = starter_result.stages[0]
         starter_history = history.pushed(HistoryEntry(
-            t=float(initial_state.t), dt=dt, update=first_stage.update,
+            t=(initial_state.t if history_time is None else history_time), dt=dt, update=first_stage.update,
             aux=first_stage.aux, state=initial_state.initializeNewState(*args, **kwargs),
         ))
         return IntegrationResult(
@@ -119,7 +119,7 @@ def BDF(initial_state, dt, f, order: int, *args, history: Optional[StepHistory] 
     finalizeSystem(new_state, initial_state, dt, last_aux, last_update,
                    lastStageSystem=stage_state, **kwargs)
     new_history = history.pushed(HistoryEntry(
-        t=float(initial_state.t), dt=dt, update=last_update, aux=last_aux,
+        t=(initial_state.t if history_time is None else history_time), dt=dt, update=last_update, aux=last_aux,
         state=initial_state.initializeNewState(*args, **kwargs),
     ))
     return IntegrationResult(

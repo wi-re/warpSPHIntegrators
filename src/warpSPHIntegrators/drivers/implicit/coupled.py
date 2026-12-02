@@ -103,7 +103,7 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
                 f"{name}: warmStart must have one StageResult per stage ({s}), got {len(warmStart)}")
     solver_opts = dict(kwargs.get('solver_opts', {}))
     context = dict(solver_opts.get('preconditioner_context',getattr(solver,'preconditioner_context',None)) or {})
-    context.update(dt=dt,tableau_a=tableau.a,stage_times=tuple(float(initialState.t+c*dt) for c in tableau.c))
+    context.update(dt=dt,tableau_a=tableau.a,stage_times=tuple(initialState.t+c*dt for c in tableau.c))
     solver_opts['preconditioner_context'] = context
     norm = _default_norm(kwargs.get('rtol', 1e-3), kwargs.get('atol', 1e-6))
 
@@ -240,7 +240,7 @@ def fullyImplicitBlock(initialState, dt, f, tableau: BlockTableau, *args,
         def _next_history():
             if history is None:
                 return None
-            entry = HistoryEntry(t=float(initialState.t), dt=dt, update=ks[-1], aux=rs[-1])
+            entry = HistoryEntry(t=initialState.t, dt=dt, update=ks[-1], aux=rs[-1])
             return history.pushed(entry)
 
         finalizeSystem(y_main, initialState, dt, rs, ks, tableau.b,

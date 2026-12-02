@@ -14,7 +14,7 @@ from warpSPHIntegrators.drivers.runge_kutta import _weighted_update
 
 from warpSPHIntegrators.state.fields import get_reference_state, integrated_field_names, state_difference, flatten_integrated
 
-from warpSPHIntegrators.state.history import HistoryEntry, StepHistory, historyReachesTime
+from warpSPHIntegrators.state.history import HistoryEntry, StepHistory, historyReachesTime, historyStartTime
 
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 
@@ -24,7 +24,7 @@ from warpSPHIntegrators.state.lifecycle import initializeSystem, finalizeSystem,
 from warpSPHIntegrators.schemes.coefficients.adams import adams_weights
 from warpSPHIntegrators.drivers.history._adams_layout import _layout
 
-def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
+def step(self,state,dt,rhs,*args,history=None,restart_history=False,history_time=None,**kwargs):
     from warpSPHIntegrators.state.ownership import snapshot_state, assess_step
     step_size = float(dt)
     if isinstance(dt, bool) or not math.isfinite(step_size) or step_size == 0:
@@ -36,7 +36,7 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
     if not isinstance(history,StepHistory) or history.maxlen<needed:
         raise ValueError('StepHistory capacity must cover order-1 derivatives')
     base=snapshot_state(state);layout=_layout(base);ref=get_reference_state(base)
-    start_time = float(base.t)
+    start_time = historyStartTime(base, history_time)
     clock_dtype = base.t.dtype if isinstance(base.t, torch.Tensor) else None
     uid=getattr(ref,'uid',None)
     context=dict(method='variable_adams.v1',layout=layout,uid=snapshot_state(uid))

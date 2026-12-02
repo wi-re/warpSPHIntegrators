@@ -86,7 +86,7 @@ def getAMCoefficients(order: int) -> np.ndarray:
         raise ValueError(f"No Adams-Moulton coefficients recorded for order {order}")
 
 
-def _bootstrap(initialState, dt, f, history: StepHistory, starter, *args, **kwargs):
+def _bootstrap(initialState, dt, f, history: StepHistory, starter, *args, history_time=None, **kwargs):
     """Run one step of `starter` and record *its* f(t^n, y^n) as this step's history entry.
 
     Every explicit RK scheme in this library evaluates its first stage at (t^n, y^n)
@@ -101,12 +101,12 @@ def _bootstrap(initialState, dt, f, history: StepHistory, starter, *args, **kwar
     """
     result = starter(initialState, dt, f, *args, **kwargs)
     first = result.stages[0]
-    new_history = history.pushed(HistoryEntry(t=float(initialState.t), dt=dt, update=first.update, aux=first.aux))
+    new_history = history.pushed(HistoryEntry(t=(initialState.t if history_time is None else history_time), dt=dt, update=first.update, aux=first.aux))
     return IntegrationResult(state=result.state, stages=result.stages, history=new_history)
 
 
 def AdamsBashforth(initialState, dt, f, order: int, *args,
-                    history: Optional[StepHistory] = None, **kwargs):
+                    history: Optional[StepHistory] = None, history_time=None, **kwargs):
     """One Adams-Bashforth step of the given `order` (2-5).
 
     Needs `order - 1` past derivatives; `history=None` (or one with fewer entries
@@ -127,7 +127,7 @@ def AdamsBashforth(initialState, dt, f, order: int, *args,
 
     with record_function(f"[Integration] AB{order}"):
         if len(history) < needed:
-            return _bootstrap(initialState, dt, f, history, starter, *args, **kwargs)
+            return _bootstrap(initialState, dt, f, history, starter, *args, history_time=history_time, **kwargs)
 
         initializeSystem(initialState, dt, *args, **kwargs)
         beta = getABCoefficients(order)
@@ -144,12 +144,12 @@ def AdamsBashforth(initialState, dt, f, order: int, *args,
         finalizeSystem(new_state, initialState, dt, [r_n], ks, beta,
                        *args, lastStageSystem=currentState, **kwargs)
 
-        new_history = history.pushed(HistoryEntry(t=float(initialState.t), dt=dt, update=k_n, aux=r_n))
+        new_history = history.pushed(HistoryEntry(t=(initialState.t if history_time is None else history_time), dt=dt, update=k_n, aux=r_n))
         return IntegrationResult(state=new_state, stages=[StageResult(aux=r_n, update=k_n)], history=new_history)
 
 
 def AdamsBashforthMoulton(initialState, dt, f, order: int, *args,
-                          history: Optional[StepHistory] = None, **kwargs):
+                          history: Optional[StepHistory] = None, history_time=None, **kwargs):
     """One Adams-Bashforth-Moulton (PECE) step of the given `order` (2-5).
 
     Predict-Evaluate-Correct-Evaluate with a *fixed* (uniterated) correction, per
@@ -168,7 +168,7 @@ def AdamsBashforthMoulton(initialState, dt, f, order: int, *args,
 
     with record_function(f"[Integration] ABM{order}"):
         if len(history) < needed:
-            return _bootstrap(initialState, dt, f, history, starter, *args, **kwargs)
+            return _bootstrap(initialState, dt, f, history, starter, *args, history_time=history_time, **kwargs)
 
         initializeSystem(initialState, dt, *args, **kwargs)
         beta = getABCoefficients(order)
@@ -198,14 +198,14 @@ def AdamsBashforthMoulton(initialState, dt, f, order: int, *args,
             finalizeSystem(new_state, initialState, dt, [r_n, r_pred], ks_correct, gamma,
                            *args, lastStageSystem=y_pred, **kwargs)
 
-        new_history = history.pushed(HistoryEntry(t=float(initialState.t), dt=dt, update=k_n, aux=r_n))
+        new_history = history.pushed(HistoryEntry(t=(initialState.t if history_time is None else history_time), dt=dt, update=k_n, aux=r_n))
         return IntegrationResult(state=new_state, stages=[StageResult(aux=r_n, update=k_n)], history=new_history)
 
 
 def AdamsMoulton(initialState, dt, f, order: int, *args,
                  history: Optional[StepHistory] = None,
                  solver: Optional[NonlinearSolver] = None,
-                 predictor: bool = True, **kwargs):
+                 predictor: bool = True, history_time=None, **kwargs):
     """One fully implicit Adams-Moulton step of the given `order` (2-4).
 
     The AM corrector formula
@@ -237,7 +237,7 @@ def AdamsMoulton(initialState, dt, f, order: int, *args,
 
     with record_function(f"[Integration] AM{order}"):
         if len(history) < needed:
-            return _bootstrap(initialState, dt, f, history, starter, *args, **kwargs)
+            return _bootstrap(initialState, dt, f, history, starter, *args, history_time=history_time, **kwargs)
 
         initializeSystem(initialState, dt, *args, **kwargs)
         gamma = getAMCoefficients(order)
@@ -290,7 +290,7 @@ def AdamsMoulton(initialState, dt, f, order: int, *args,
         finalizeSystem(new_state, initialState, dt, last_aux, last_update,
                        *args, lastStageSystem=stage_state, **kwargs)
 
-        new_history = history.pushed(HistoryEntry(t=float(initialState.t), dt=dt, update=k_n, aux=r_n))
+        new_history = history.pushed(HistoryEntry(t=(initialState.t if history_time is None else history_time), dt=dt, update=k_n, aux=r_n))
         return IntegrationResult(
             state=new_state,
             stages=[StageResult(aux=last_aux, update=last_update)],

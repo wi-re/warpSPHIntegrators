@@ -10,7 +10,8 @@ import torch
 
 from warpSPHIntegrators.state.fields import get_reference_state, flatten_integrated, unflatten_integrated, state_difference, state_norm
 
-from warpSPHIntegrators.state.history import StepHistory, HistoryEntry, historyReachesTime
+from warpSPHIntegrators.state.history import (StepHistory, HistoryEntry, historyReachesTime,
+                                                historyStartTime, historyEndTime, clockVersion, sameTime)
 
 from warpSPHIntegrators.solvers.krylov import JFNKSolver
 
@@ -27,7 +28,7 @@ from warpSPHIntegrators.drivers.history._ndf import _record_rhs, _layout, _initi
 from warpSPHIntegrators.schemes.coefficients.ndf import ndf_difference_transform, _HARMONIC
 from warpSPHIntegrators.schemes.families.ndf import NDFQuadrature
 
-def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**kwargs):
+def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,history_time=None,**kwargs):
     from warpSPHIntegrators.state.ownership import snapshot_state, assess_step
     step_size = float(dt)
     if isinstance(dt, bool) or not math.isfinite(step_size) or step_size == 0:
@@ -38,10 +39,13 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         raise ValueError('StepHistory capacity must cover the NDF target order')
     accepted=StepHistory(self.order) if history is None else snapshot_state(history)
     base=snapshot_state(state);ref=get_reference_state(base);flat=flatten_integrated(base)
-    start_time = float(base.t)
+    initial_clock = base.t
+    initial_version = clockVersion(initial_clock)
+    start_time = historyStartTime(base, history_time)
     if not math.isfinite(start_time):
         raise ValueError('finite initial time required')
-    clock_dtype = base.t.dtype if isinstance(base.t, torch.Tensor) else None
+    clock_dtype = torch.result_type(base.t, dt) if isinstance(base.t, torch.Tensor) or isinstance(dt, torch.Tensor) else None
+    end_time = historyEndTime(start_time, step_size, clock_dtype)
     uid=getattr(ref,'uid',None)
     context=dict(method='ndf.v1',order=self.order,layout=_layout(base),uid=snapshot_state(uid),phase='startup')
     valid=not restart_history and accepted.latest is not None and isinstance(accepted.context,dict)
@@ -76,7 +80,7 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         else:valid=False
     memory=accepted if valid else StepHistory(accepted.maxlen)
     before=flat.clone();initializeSystem(base,dt,*args,**kwargs)
-    if float(base.t)!=start_time:raise ValueError('NDF initialize must preserve time')
+    if not sameTime(base.t, initial_clock, initial_version):raise ValueError('NDF initialize must preserve time')
     new_ref=get_reference_state(base);new_uid=getattr(new_ref,'uid',None)
     if valid and (_layout(base)!=context['layout'] or not torch.equal(before,flatten_integrated(base))
         or (uid is None)!=(new_uid is None) or uid is not None and not torch.equal(context['uid'],new_uid)):
@@ -123,7 +127,7 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         def norm(a,b):return state_norm(state_difference(a,b),1e-3,1e-6,reference=b)
         options=dict(kwargs.get('solver_opts',{}))
         options['preconditioner_context']={**(options.get('preconditioner_context',getattr(solver,'preconditioner_context',None)) or {}),
-            'dt':dt,'stage_index':0,'stage_time':float(base.t+dt),'stage_coefficient':self.beta*dt}
+            'dt':dt,'stage_index':0,'stage_time':known.t,'stage_coefficient':self.beta*dt}
         solved=solver.solve(step,guess,norm,**options)
         output=solved.y;output.t=base.t+dt
         diagnostics=record_solve_diagnostics(solved)
@@ -142,9 +146,11 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
     if not torch.equal(flatten_integrated(start_state),flatten_integrated(base)):
         raise ValueError('NDF RHS/lifecycle must preserve the initial integrated anchor')
     before_finalize=flatten_integrated(output).clone()
+    final_clock = output.t
+    final_version = clockVersion(final_clock)
     finalizeSystem(output,base,dt,auxes,updates,quad,*args,lastStageSystem=endpoint,**kwargs)
     end_uid=getattr(get_reference_state(output),'uid',None)
-    if (float(output.t)!=float(base.t+dt) or not torch.equal(before_finalize,flatten_integrated(output))
+    if (not sameTime(output.t, final_clock, final_version) or not torch.equal(before_finalize,flatten_integrated(output))
         or (new_uid is None)!=(end_uid is None) or new_uid is not None and not torch.equal(context['uid'],end_uid)):
         raise ValueError('NDF finalize must preserve integrated values and particle IDs')
     if warm:
@@ -156,7 +162,7 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
     else:
         entries=[*memory.entries,HistoryEntry(start_time,step_size,None,state=start_state)]
         if len(entries)>=self.order:
-            context.update(phase='warm',differences=_initial_differences(output,entries,step_size,self.order))
+            context.update(phase='warm',differences=_initial_differences(output,entries,step_size,self.order,end_time))
             memory=StepHistory(memory.maxlen)
     context['current']=flatten_integrated(output).detach().clone()
     context['constant_steps']=old['constant_steps']+1 if valid and not changed_h else 1
