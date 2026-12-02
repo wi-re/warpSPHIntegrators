@@ -14,7 +14,7 @@ def validate(roots):
     files=notebooks=0;bindings=set()
     for root in roots:
         for path in root.rglob('*'):
-            if not path.is_file() or path.suffix not in ('.py','.ipynb') or any(p in path.parts for p in ['.git','.tmp','.venv','build','__pycache__']):continue
+            if not path.is_file() or path.suffix not in ('.py','.ipynb') or any(p in path.parts for p in ['.git','.tmp','.venv','build','results','__pycache__']):continue
             raw=path.read_text()
             if 'warpSPHIntegrators' not in raw:continue
             texts=[raw] if path.suffix=='.py' else [''.join(c['source']) for c in json.loads(raw)['cells'] if c['cell_type']=='code']
@@ -41,7 +41,6 @@ def validate(roots):
     from warpSPH.configurations.simulationConfig import buildConfig,configurationToDict,dictToConfig
     from warpSPHIntegrators import get_scheme,solve
     from warpSPHIntegrators.schemes import IntegrationSchemeType
-    from warpSPHIntegrators.state import deferHostTime
     config,method=buildConfig(device=torch.device('cpu'),dtype=torch.float64,dim=2,nx=8,
         integrationScheme=IntegrationSchemeType.dormandPrince,calibrateNormalization=False)
     stored=configurationToDict(config);decoded=dictToConfig(stored)
@@ -63,9 +62,9 @@ def validate(roots):
     assert torch.equal(result.state.state.UIDs,fields.UIDs)
     report['checks'].append('actual BaseSystem typed updates, finalize and in-memory restart on oscillator')
     initial.t=torch.tensor(0.,dtype=x.dtype)
-    with deferHostTime():clocked=get_scheme(IntegrationSchemeType.rungeKutta4)(initial,.01,rhs)
+    clocked=get_scheme(IntegrationSchemeType.rungeKutta4)(initial,.01,rhs)
     assert isinstance(clocked.state.t,torch.Tensor) and abs(clocked.state.t.item()-.01)<1e-15
-    report['checks'].append('actual BaseSystem deferred tensor clock hook on CPU')
+    report['checks'].append('actual BaseSystem device tensor clock on CPU')
     report['qualification']='Actual local CPU consumer imports/configuration/state/finalize/restart/clock. Integrator import edges are checked in Python and parseable notebook cells; research notebooks are not executed. No CUDA graph, GPU physics, PESPH or frontend feature integration claim.'
     return report
 
