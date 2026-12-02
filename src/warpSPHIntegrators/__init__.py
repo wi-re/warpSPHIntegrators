@@ -6,5 +6,5 @@ capabilities. Raw method functions are intentionally absent from the root API.
 from .schemes import get_scheme
 from .runtime import solve
 from .adapters import TensorState, tensor_rhs
-__version__ = '0.7.1'
+__version__ = '0.8.0.dev0'
 __all__ = ['get_scheme', 'solve', 'TensorState', 'tensor_rhs']
