@@ -22,7 +22,9 @@ from warpSPHIntegrators.drivers.history._adams import _defect
 
 def step(self,state,dt,f,*args,history=None,restart_history=False,**kwargs):
     from warpSPHIntegrators.state.ownership import snapshot_state
-    if isinstance(dt,bool) or not math.isfinite(dt) or dt==0:raise ValueError('finite nonzero dt required')
+    step_size = float(dt)
+    if isinstance(dt, bool) or not math.isfinite(step_size) or step_size == 0:
+        raise ValueError('finite nonzero dt required')
     if type(restart_history) is not bool:raise ValueError('restart_history must be bool')
     if history is not None and not isinstance(history,StepHistory):raise TypeError('StepHistory required')
     if history is not None and history.maxlen<self.max_order:raise ValueError('StepHistory capacity must cover max_order')
@@ -41,7 +43,7 @@ def step(self,state,dt,f,*args,history=None,restart_history=False,**kwargs):
         and math.isclose(context.get('t',float('inf')),float(state.t),rel_tol=0,
             abs_tol=8*math.ulp(float(state.t))))
     if compatible:
-        ratio=dt/accepted.latest.dt if accepted.latest is not None else -1
+        ratio=step_size/accepted.latest.dt if accepted.latest is not None else -1
         compatible=(1-1e-12)/self.max_step_ratio<=ratio<=self.max_step_ratio*(1+1e-12)
     order=context['order'] if compatible else 3
     age=context.get('age',0) if compatible else 0
@@ -54,7 +56,8 @@ def step(self,state,dt,f,*args,history=None,restart_history=False,**kwargs):
         age=age+1 if warm else 0,current=flatten_integrated(result.state).clone(),t=float(result.state.t))
     if warm:
         entries=list(reversed(result.history.entries))
-        nodes=np.array([(entry.t-float(state.t))/dt for entry in entries])
+        start_time = float(state.t)
+        nodes=np.array([(entry.t-start_time)/step_size for entry in entries])
         old=[entry.update for entry in entries];predicted=result.stages[1].update
         defects={f'lower_{q}':_defect(result.state,[predicted]+old,_defect_weights(nodes,q),dt)
                  for q in (order-2,order-1)}

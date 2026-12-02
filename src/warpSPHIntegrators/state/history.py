@@ -12,7 +12,11 @@ more per step than its integrated derivatives, and history entries otherwise bec
 the dominant memory cost for anything beyond a two-step method.
 """
 
+import math
+
 from typing import Any, NamedTuple, Optional
+
+import torch
 
 from warpSPHIntegrators.state.specs import StageResult
 
@@ -44,6 +48,17 @@ def _uid_fingerprint(uid) -> Optional[tuple]:
     data_ptr = uid.data_ptr() if hasattr(uid, 'data_ptr') else id(uid)
     shape = tuple(uid.shape) if hasattr(uid, 'shape') else None
     return (data_ptr, shape)
+
+
+
+def historyReachesTime(entry: HistoryEntry, time: float, dtype: Optional[torch.dtype] = None) -> bool:
+    """A device clock rounds the accepted sum once at its own precision."""
+    expected = entry.t + entry.dt
+    tolerance = 8 * max(math.ulp(time), math.ulp(entry.t), math.ulp(expected))
+    if dtype is not None:
+        precision = torch.finfo(dtype)
+        tolerance = max(tolerance, precision.eps * max(abs(expected), precision.tiny))
+    return math.isclose(expected, time, rel_tol=0, abs_tol=tolerance)
 
 
 class StepHistory:

@@ -14,7 +14,7 @@ from warpSPHIntegrators.drivers.runge_kutta import _weighted_update
 
 from warpSPHIntegrators.state.fields import get_reference_state, integrated_field_names, state_difference, flatten_integrated
 
-from warpSPHIntegrators.state.history import HistoryEntry, StepHistory
+from warpSPHIntegrators.state.history import HistoryEntry, StepHistory, historyReachesTime
 
 from warpSPHIntegrators.state.specs import IntegrationResult, StageResult
 
@@ -26,7 +26,8 @@ from warpSPHIntegrators.drivers.history._adams_layout import _layout
 
 def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
     from warpSPHIntegrators.state.ownership import snapshot_state, assess_step
-    if isinstance(dt,bool) or not math.isfinite(dt) or dt==0:
+    step_size = float(dt)
+    if isinstance(dt, bool) or not math.isfinite(step_size) or step_size == 0:
         raise ValueError('finite nonzero dt required')
     if type(restart_history) is not bool:raise ValueError('restart_history must be a bool')
     reject_prior_step(self.name,kwargs.pop('priorStep',None))
@@ -35,6 +36,8 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
     if not isinstance(history,StepHistory) or history.maxlen<needed:
         raise ValueError('StepHistory capacity must cover order-1 derivatives')
     base=snapshot_state(state);layout=_layout(base);ref=get_reference_state(base)
+    start_time = float(base.t)
+    clock_dtype = base.t.dtype if isinstance(base.t, torch.Tensor) else None
     uid=getattr(ref,'uid',None)
     context=dict(method='variable_adams.v1',layout=layout,uid=snapshot_state(uid))
     valid=not restart_history and bool(history.entries) and isinstance(history.context,dict)
@@ -44,14 +47,13 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
                and (old.get('uid') is None)==(uid is None)
                and (uid is None or torch.equal(old['uid'],uid)))
         latest=history.latest
-        ratio=dt/latest.dt if latest.dt else -1
-        time_tolerance=8*max(math.ulp(float(base.t)),math.ulp(latest.t),math.ulp(latest.t+latest.dt))
+        ratio=step_size/latest.dt if latest.dt else -1
         valid=valid and (1-1e-12)/self.max_step_ratio<=ratio<=self.max_step_ratio*(1+1e-12)
-        valid=valid and math.isclose(latest.t+latest.dt,float(base.t),rel_tol=0,abs_tol=time_tolerance)
+        valid=valid and historyReachesTime(latest, start_time, clock_dtype)
         if valid:
-            previous=float(base.t)
+            previous=start_time
             for entry in reversed(history.entries):
-                if (previous-entry.t)*dt<=0 or entry.state is not None:valid=False;break
+                if (previous-entry.t)*step_size<=0 or entry.state is not None:valid=False;break
                 previous=entry.t
                 for field in fields(ref):
                     if field.name not in integrated_field_names(base):continue
@@ -66,13 +68,13 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
                      uid=snapshot_state(getattr(get_reference_state(base),'uid',None)))
         first=started.stages[0]
         partial=list(reversed(history.entries))
-        nodes=[0.]+[(entry.t-float(base.t))/dt for entry in partial]
+        nodes=[0.]+[(entry.t-start_time)/step_size for entry in partial]
         compared=_weighted_update(base,[first.update]+[entry.update for entry in partial],
                                   adams_weights(nodes),dt,*args,**kwargs)
         startup_error=state_difference(started.state,compared);startup_error.t=base.t+dt
         next_history=history
         if assess_step(started).successful:
-            next_history=history.pushed(HistoryEntry(float(base.t),dt,first.update,first.aux),
+            next_history=history.pushed(HistoryEntry(start_time,step_size,first.update,first.aux),
                                         preserve_dt=True,context=context)
         return IntegrationResult(started.state,stages=started.stages,error=startup_error,
             history=next_history,solver_diagnostics=started.solver_diagnostics,estimate_order=len(nodes)+1)
@@ -87,7 +89,7 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
     past=list(reversed(history.entries))[:needed]
     updates=[current]+[entry.update for entry in past]
     auxes=[aux]+[entry.aux for entry in past]
-    nodes=np.array([0.]+[(entry.t-float(base.t))/dt for entry in past])
+    nodes=np.array([0.]+[(entry.t-start_time)/step_size for entry in past])
     stages=[StageResult(aux,current)]
     if self.kind=='ab':
         weights=adams_weights(nodes)
@@ -112,6 +114,6 @@ def step(self,state,dt,rhs,*args,history=None,restart_history=False,**kwargs):
                                 estimate_order=self.estimate_order)
     if not assess_step(candidate).successful:return candidate
     finalizeSystem(output,base,dt,used_aux,used_updates,weights,*args,lastStageSystem=endpoint,**kwargs)
-    next_history=history.pushed(HistoryEntry(float(base.t),dt,current,aux),preserve_dt=True,context=context)
+    next_history=history.pushed(HistoryEntry(start_time,step_size,current,aux),preserve_dt=True,context=context)
     return IntegrationResult(output,stages=stages,error=error,history=next_history,
                              estimate_order=self.estimate_order)

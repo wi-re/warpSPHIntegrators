@@ -253,3 +253,27 @@ def test_backward_variable_history_and_restart_are_consistent():
     first=solve(method,TensorState(torch.ones(1,dtype=torch.float64)),-.3,rhs,dt=.025)
     result=solve(method,None,-.5,rhs,restart=first.checkpoint)
     assert result.successful and result.state.y.item()==pytest.approx(math.exp(.5),rel=0,abs=1e-6)
+
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason='CUDA device clock')
+@pytest.mark.parametrize('dtype', [torch.float32, torch.float64])
+def test_variable_adams_accepts_cuda_time_and_timestep(dtype):
+    state = TensorState(torch.ones(1, dtype=dtype, device='cuda'))
+    state.t = state.y.new_zeros(())
+    requested = state.y.new_tensor(.01)
+    method = VariableAdams(3)
+    history = None
+    observed = []
+
+    def rate(time, value):
+        assert time.ndim == 0 and time.dtype == dtype and time.device == value.device
+        observed.append(time)
+        return -value
+
+    for _ in range(8):
+        result = method(state, requested, tensor_rhs(rate), history=history)
+        assert result.step_status.successful
+        state, history = result.state, result.history
+    assert observed and state.t.is_cuda
+    torch.testing.assert_close(state.y, torch.exp(-state.t).reshape(1), rtol=3e-6, atol=0.0)
