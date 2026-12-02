@@ -10,7 +10,7 @@ import torch
 
 from warpSPHIntegrators.state.fields import get_reference_state, flatten_integrated, unflatten_integrated, state_difference, state_norm
 
-from warpSPHIntegrators.state.history import StepHistory, HistoryEntry
+from warpSPHIntegrators.state.history import StepHistory, HistoryEntry, historyReachesTime
 
 from warpSPHIntegrators.solvers.krylov import JFNKSolver
 
@@ -29,33 +29,36 @@ from warpSPHIntegrators.schemes.families.ndf import NDFQuadrature
 
 def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**kwargs):
     from warpSPHIntegrators.state.ownership import snapshot_state, assess_step
-    if isinstance(dt,bool) or not math.isfinite(dt) or dt==0:raise ValueError('finite nonzero dt required')
+    step_size = float(dt)
+    if isinstance(dt, bool) or not math.isfinite(step_size) or step_size == 0:
+        raise ValueError('finite nonzero dt required')
     if type(restart_history) is not bool:raise ValueError('restart_history must be bool')
     reject_prior_step(self.name,kwargs.pop('priorStep',None))
     if history is not None and (not isinstance(history,StepHistory) or history.maxlen<self.order):
         raise ValueError('StepHistory capacity must cover the NDF target order')
     accepted=StepHistory(self.order) if history is None else snapshot_state(history)
     base=snapshot_state(state);ref=get_reference_state(base);flat=flatten_integrated(base)
-    if not math.isfinite(float(base.t)):raise ValueError('finite initial time required')
-    start_time=base.t
+    start_time = float(base.t)
+    if not math.isfinite(start_time):
+        raise ValueError('finite initial time required')
+    clock_dtype = base.t.dtype if isinstance(base.t, torch.Tensor) else None
     uid=getattr(ref,'uid',None)
     context=dict(method='ndf.v1',order=self.order,layout=_layout(base),uid=snapshot_state(uid),phase='startup')
     valid=not restart_history and accepted.latest is not None and isinstance(accepted.context,dict)
     old=accepted.context;latest=accepted.latest
     changed_h=False
     if valid:
-        current=old.get('current');ratio=dt/latest.dt if latest.dt else -1
+        current=old.get('current');ratio=step_size/latest.dt if latest.dt else -1
         valid=(old.get('method')=='ndf.v1' and old.get('order')==self.order
             and old.get('layout')==context['layout'] and (old.get('uid') is None)==(uid is None)
             and (uid is None or torch.equal(uid,old['uid']))
             and isinstance(current,torch.Tensor) and current.shape==flat.shape
             and current.dtype==flat.dtype and current.device==flat.device and torch.equal(current,flat)
             and (1-1e-12)/self.max_step_ratio<=ratio<=self.max_step_ratio*(1+1e-12)
-            and math.isclose(latest.t+latest.dt,float(base.t),rel_tol=0,
-                abs_tol=8*max(math.ulp(float(base.t)),math.ulp(latest.t+latest.dt))))
+            and historyReachesTime(latest, start_time, clock_dtype))
         constant_steps=old.get('constant_steps')
         valid=valid and type(constant_steps) is int and constant_steps>=1
-        changed_h=not math.isclose(dt,latest.dt,rel_tol=1e-12,abs_tol=0)
+        changed_h=not math.isclose(step_size,latest.dt,rel_tol=1e-12,abs_tol=0)
         if valid and old.get('phase')=='warm' and changed_h and constant_steps<self.order+1:
             valid=False  # order-preserving one-step restart for rapid caller changes
         if valid and old.get('phase')=='warm':
@@ -63,9 +66,9 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
             valid=(isinstance(d,torch.Tensor) and d.shape==(self.order+2,flat.numel())
                 and d.dtype==flat.dtype and d.device==flat.device and bool(torch.isfinite(d).all()))
         elif valid and old.get('phase')=='startup':
-            previous=float(base.t)
+            previous=start_time
             for entry in reversed(accepted.entries):
-                if entry.state is None or _layout(entry.state)!=context['layout'] or (previous-entry.t)*dt<=0:
+                if entry.state is None or _layout(entry.state)!=context['layout'] or (previous-entry.t)*step_size<=0:
                     valid=False;break
                 value=flatten_integrated(entry.state)
                 if value.dtype!=flat.dtype or value.device!=flat.device:valid=False;break
@@ -105,8 +108,8 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         quad=NDFQuadrature(snapshot_state(base),tuple(float(w) for w in weights)+(0.,),True)
     else:
         d=old['differences']
-        if dt!=latest.dt:
-            transform=torch.tensor(ndf_difference_transform(self.order,dt/latest.dt),dtype=d.dtype,device=d.device)
+        if step_size!=latest.dt:
+            transform=torch.tensor(ndf_difference_transform(self.order,step_size/latest.dt),dtype=d.dtype,device=d.device)
             d=torch.cat((transform.T@d[:self.order],d[self.order:]),dim=0)
         y=flatten_integrated(base);prediction=y+d[:self.order].sum(0)
         phi=sum(_HARMONIC[i]*d[i] for i in range(self.order))
@@ -151,11 +154,11 @@ def step(self,state,dt,f,*args,history=None,solver=None,restart_history=False,**
         context.update(phase='warm',differences=torch.stack(values))
         memory=StepHistory(memory.maxlen)
     else:
-        entries=[*memory.entries,HistoryEntry(float(base.t),dt,None,state=start_state)]
+        entries=[*memory.entries,HistoryEntry(start_time,step_size,None,state=start_state)]
         if len(entries)>=self.order:
-            context.update(phase='warm',differences=_initial_differences(output,entries,dt,self.order))
+            context.update(phase='warm',differences=_initial_differences(output,entries,step_size,self.order))
             memory=StepHistory(memory.maxlen)
     context['current']=flatten_integrated(output).detach().clone()
     context['constant_steps']=old['constant_steps']+1 if valid and not changed_h else 1
-    entry=HistoryEntry(float(base.t),dt,None,state=None if context['phase']=='warm' else start_state)
+    entry=HistoryEntry(start_time,step_size,None,state=None if context['phase']=='warm' else start_state)
     return replace(result,history=memory.pushed(entry,preserve_dt=True,context=context))

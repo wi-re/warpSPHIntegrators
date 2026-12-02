@@ -300,3 +300,16 @@ def test_failed_trial_and_warm_initialize_or_finalize_cannot_corrupt_memory():
     dict(max_step_ratio=.5),dict(max_step_ratio=3),dict(max_step_ratio=True)])
 def test_invalid_ndf_configuration(options):
     with pytest.raises(ValueError):NDF(**options)
+
+
+
+def test_warm_ndf_accepts_a_changed_tensor_timestep():
+    state = TensorState(torch.ones(1, dtype=torch.float32))
+    state.t = state.y.new_zeros(())
+    method = NDF(3)
+    history = None
+    for requested in [.01] * 6 + [.012]:
+        result = method(state, state.y.new_tensor(requested), tensor_rhs(lambda t, y: -y), history=history)
+        assert result.step_status.successful
+        state, history = result.state, result.history
+    torch.testing.assert_close(state.y, torch.exp(-state.t).reshape(1), rtol=3e-6, atol=0.0)
