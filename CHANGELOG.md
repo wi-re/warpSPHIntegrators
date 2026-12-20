@@ -6,6 +6,15 @@ All notable changes to `warpSPHIntegrators` are documented here. History before
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
+Coordinated source release with warpSPH, warpSPHCore and warpSPHPlotting 0.8.0.
+
+- Preserve tensor time through integration steps and validate the device clock
+  alongside the updated fields. Remove `deferHostTime` now that tensor-time
+  stepping no longer requires a deferral context.
+- Use accepted clock observations for history coefficients while keeping stage
+  times on device. Preserve warm NDF history across device timestep changes.
 - The collocation scale benchmark now uses the registered methods by default.
   The `--registered` flag is deprecated and the prototype remains available in Git history.
 - Run `python scripts/validate_doc_examples.py` to check published examples, including
