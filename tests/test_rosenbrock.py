@@ -141,12 +141,16 @@ def _stiff_problem(rate: float):
 
 def _grad_parity_error(prob, w: str, dt: float = 0.02, n_fd: int = 6, f_t: str = 'fd') -> float:
     """Max relative ``|autograd - FD| / |FD|`` of the step map's output ``x`` w.r.t.
-    the input ``x``, over the first ``n_fd`` components. ``FD`` is the central
-    finite-difference of the same step; on a linear problem the adjoint is exact
+    the input ``x``, over ``n_fd`` spatially distributed components. ``FD`` is the
+    central finite difference of the same step. On a linear problem the adjoint is exact
     so this is at round-off, on a semilinear one it carries the frozen-operator
     (``dW/dy`` Hessian) approximation error."""
     base = get_reference_state(prob.initial()).x.clone()
-    weights = torch.randn_like(base)
+    # A signed, varying four-cell probe exercises diffusion and keeps the
+    # projected gradients away from zero for the relative-error check.
+    pattern = base.new_tensor((1.0, -1.5, 0.75, -1.25))
+    cells = torch.arange(base.numel(), device=base.device)
+    weights = pattern[cells % pattern.numel()].reshape_as(base)
 
     def run_scalar(base_x):
         system = prob.initial()
@@ -161,9 +165,12 @@ def _grad_parity_error(prob, w: str, dt: float = 0.02, n_fd: int = 6, f_t: str =
     s = get_reference_state(result.state).x @ weights
     g_auto = torch.autograd.grad(s, x0)[0]
 
-    eps = 1e-7
+    # The outer difference of two steps amplifies roundoff in the inner FD
+    # operator. This increment resolves the gradient without changing the solver.
+    eps = 1e-6
     worst = 0.0
-    for i in range(n_fd):
+    samples = torch.linspace(0, base.numel() - 1, n_fd, dtype=torch.long).tolist()
+    for i in samples:
         xp = base.clone(); xp[i] += eps
         xm = base.clone(); xm[i] -= eps
         g_fd = (run_scalar(xp) - run_scalar(xm)) / (2 * eps)
