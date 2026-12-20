@@ -282,7 +282,11 @@ PROBLEM_COARSE_GRIDS = {
         'SFSDIRK6': [0.4, 0.2, 0.1, 0.05],
         'Vern6 6(5)': [1.0, 0.5, 0.25, 0.125],
         'Vern7 7(6)': [0.4, 0.2, 0.1, 0.05],
-        'Vern8 8(7)': [0.4, 0.2, 0.1, 0.05],
+        # The 0.4/0.2 pair straddles the order bound across CPU builds, and
+        # finer points on that grid are below the 1e-12 measurement floor.
+        # At 0.5/0.25 the main error stays above the floor and the embedded
+        # seventh-order formula still fails the eighth-order bound.
+        'Vern8 8(7)': [0.5, 0.25, 0.125, 0.0625],
         'Vern9 9(8)': [1.0, 0.5, 0.25, 0.125],
         'RKV76IIa 7(6)': [0.4, 0.2, 0.1, 0.05],
         # g4's dt = 0.1 point (1.2e-13) is floor-dropped, leaving only the

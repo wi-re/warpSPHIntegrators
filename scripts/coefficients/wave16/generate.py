@@ -31,10 +31,21 @@ def density(tree):return tree_order(tree)*math.prod(density(child) for child in 
 
 
 def order_defects(a,b,order):
+    # These diagnostics are committed verbatim. Fixed-order products and
+    # accurate scalar sums make the last bits independent of the NumPy/BLAS
+    # reduction kernel used on the generation host.
+    def dot(left, right):
+        return math.fsum(float(x) * float(y) for x, y in zip(left, right))
+
     @lru_cache(None)
     def phi(tree):
-        return np.prod([a@phi(child) for child in tree],axis=0) if tree else np.ones(len(b))
-    return [float(max(abs(b@phi(tree)-1/density(tree)) for tree in trees(k))) for k in range(1,order+1)]
+        if not tree:
+            return (1.0,) * len(b)
+        children = [phi(child) for child in tree]
+        return tuple(math.prod(dot(row, child) for child in children) for row in a)
+
+    return [max(abs(dot(b, phi(tree)) - 1 / density(tree)) for tree in trees(k))
+            for k in range(1, order + 1)]
 
 
 def canonical(a,b,c,error=None,*,endpoint=False):
@@ -80,7 +91,8 @@ def generate():
         a=np.asarray(record['a']);b=np.asarray(record['b']);c=np.asarray(record['c']);p=record['order']
         defects=order_defects(a,b,p)
         row=dict(order=p,source_method=record['source_method'],phase=record['phase'],
-            main_order_defects=defects,time_node_defect=float(max(abs(a.sum(1)-c))),
+            main_order_defects=defects,time_node_defect=max(abs(math.fsum(weights) - float(node))
+                for weights, node in zip(a, c)),
             initial_scale_defect=max(float(max(abs(np.asarray(record['initial_stage_scales'])-1))),abs(record['initial_output_scale']-1)))
         row['qualified']=bool(max([row['time_node_defect'],row['initial_scale_defect'],*defects])<TOLERANCE)
         error=record['error_weights'];paired=False
